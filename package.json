@@ -39,8 +39,8 @@
   "dependencies": {
     "@getalby/sdk": "^7.0.0",
     "@heroicons/react": "^2.2.0",
-    "@opennextjs/cloudflare": "^1.20.18",
-    "@sentry/nextjs": "^11.17.0",
+    "@opennextjs/cloudflare": "^1.20.19",
+    "@sentry/nextjs": "^11.20.0",
     "@tailwindcss/typography": "^0.5.20",
     "clsx": "^2.1.1",
     "github-slugger": "^2.0.0",
@@ -52,7 +52,7 @@
     "react-dom": "^19.3.1",
     "react-qr-code": "^2.2.0",
     "tailwind-merge": "^3.7.1",
-    "ws": "^8.23.0"
+    "ws": "^8.23.1"
   },
   "pnpm": {
     "allowScripts": {
@@ -97,8 +97,8 @@
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
     "@types/jest": "^30.0.0",
-    "@types/node": "^26.6.6",
-    "@types/react": "^19.3.0",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@typescript-eslint/eslint-plugin": "^8.74.0",
     "@typescript-eslint/parser": "^8.74.0",
@@ -110,8 +110,8 @@
     "husky": "^9.1.7",
     "jest": "^30.5.2",
     "jest-environment-jsdom": "^30.5.2",
-    "lint-staged": "^17.6.2",
-    "postcss": "^8.5.33",
+    "lint-staged": "^17.6.3",
+    "postcss": "^8.5.34",
     "prettier": "^3.10.1",
     "rehype-autolink-headings": "^7.1.0",
     "rehype-slug": "^6.0.0",
@@ -119,14 +119,14 @@
     "remark-gfm": "^4.0.1",
     "remark-parse": "^11.0.0",
     "remark-rehype": "^11.1.2",
-    "sharp": "^0.35.5",
+    "sharp": "^0.35.6",
     "tailwindcss": "^4.3.5",
     "ts-node": "^10.9.2",
     "tsconfig-paths": "^4.2.0",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.74.0",
     "unified": "^11.0.5",
-    "wrangler": "4.168.0",
+    "wrangler": "4.169.0",
     "zod": "^4.6.7"
   }
 }
