@@ -71,8 +71,8 @@ pnpm security:drift        # production CSP has not regressed
 
 ## Cloudflare runtime compatibility
 
-Next.js, eslint-config-next, and the bundle analyzer use `~16.4.2` with
-OpenNext 1.20.12. Keep that tested pairing when changing build tooling.
+Next.js, eslint-config-next, and the bundle analyzer use `~16.4.6` with
+OpenNext `^1.20.19`. Keep that tested pairing when changing build tooling.
 A successful Next build or Worker upload does not exercise request handling.
 Run `pnpm test:worker` to build the actual Worker and check read-only requests
 locally; CI also runs this smoke test. Framework or adapter upgrades require
