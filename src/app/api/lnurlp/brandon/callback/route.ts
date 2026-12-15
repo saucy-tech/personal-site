@@ -2,17 +2,35 @@
 // This handles the second step of the LNURL-p flow, generating the invoice.
 
 import { NextRequest, NextResponse } from 'next/server';
-import { NWCClient } from '@getalby/sdk';
-import { validateLnurlAmount } from '@/utils/lnurl-config';
+import { logApiEvent } from '@/utils/logger';
+import {
+  LNURL_CONFIG,
+  LNURL_CORS_HEADERS,
+  getLnurlDescriptionHash,
+  lnurlPreflight,
+  parseLnurlAmount,
+} from '@/utils/lnurl-config';
+import { nwcFailureEvent, withNWCClient } from '@/utils/nwc-client';
 import {
   rateLimit,
   createRateLimitResponse,
   validators,
   logSecurityEvent,
+  getClientIP,
   SECURITY_CONSTANTS,
 } from '@/utils/security';
 
-const NWC_URL = process.env.NOSTR_WALLET_CONNECT_URL;
+const ENDPOINT = '/api/lnurlp/brandon/callback';
+
+export const OPTIONS = lnurlPreflight;
+
+/** LUD-06 error body. Wallets show `reason` to the payer, so keep internals out of it. */
+function lnurlError(reason: string, status: number, headers?: Record<string, string>) {
+  return NextResponse.json(
+    { status: 'ERROR', reason },
+    { status, headers: { ...LNURL_CORS_HEADERS, ...headers } }
+  );
+}
 
 export async function GET(request: NextRequest) {
   try {
@@ -25,101 +43,62 @@ export async function GET(request: NextRequest) {
     );
     if (!rateLimitResult.allowed) {
       logSecurityEvent('rate_limit_exceeded', {
-        endpoint: '/api/lnurlp/brandon/callback',
-        ip: request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown',
+        endpoint: ENDPOINT,
+        ip: getClientIP(request),
         userAgent: request.headers.get('user-agent') || 'unknown',
       });
-      return createRateLimitResponse(rateLimitResult.resetTime);
-    }
-
-    if (!NWC_URL) {
-      console.error('NOSTR_WALLET_CONNECT_URL is not set');
-      return NextResponse.json(
-        { status: 'ERROR', reason: 'Service configuration error.' },
-        { status: 500 }
-      );
+      const { headers } = createRateLimitResponse(rateLimitResult.resetTime);
+      return lnurlError('Too many requests. Please try again later.', 429, {
+        'Retry-After': headers.get('Retry-After') ?? '60',
+      });
     }
 
     const { searchParams } = new URL(request.url);
-    const amountMsatsStr = searchParams.get('amount');
-    const comment = searchParams.get('comment');
-    // const nostrZapEvent = searchParams.get('nostr'); // For Zaps, if you implement them
-
-    if (!amountMsatsStr) {
-      return NextResponse.json(
-        { status: 'ERROR', reason: 'Amount parameter is missing.' },
-        { status: 400 }
-      );
+    const rawAmount = searchParams.get('amount');
+    if (!rawAmount) {
+      return lnurlError('Amount parameter is missing.', 400);
     }
 
-    const amountMsats = parseInt(amountMsatsStr, 10);
-
-    // Validate amount using security utilities
-    const amountValidation = validators.lightningAmount(amountMsats, 'msats');
-    if (!amountValidation.valid) {
+    const amount = parseLnurlAmount(rawAmount);
+    if (!amount.valid) {
       logSecurityEvent('invalid_input', {
-        endpoint: '/api/lnurlp/brandon/callback',
-        reason: amountValidation.error,
-        ip: request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown',
+        endpoint: ENDPOINT,
+        reason: amount.error,
+        ip: getClientIP(request),
       });
-      return NextResponse.json(
-        {
-          status: 'ERROR',
-          reason: amountValidation.error,
-        },
-        { status: 400 }
-      );
+      return lnurlError(amount.error, 400);
     }
 
-    // Validate amount using centralized LNURL configuration
-    const validation = validateLnurlAmount(amountMsats);
-    if (!validation.valid) {
-      return NextResponse.json({ status: 'ERROR', reason: validation.error }, { status: 400 });
+    const comment = validators.text(searchParams.get('comment'), LNURL_CONFIG.commentAllowed);
+    if (!comment.valid) {
+      return lnurlError(comment.error ?? 'Invalid comment.', 400);
     }
 
-    // Validate comment if provided
-    let sanitizedComment = '';
-    if (comment) {
-      const commentValidation = validators.text(comment, SECURITY_CONSTANTS.MAX_COMMENT_LENGTH);
-      if (!commentValidation.valid) {
-        return NextResponse.json(
-          {
-            status: 'ERROR',
-            reason: commentValidation.error,
-          },
-          { status: 400 }
-        );
-      }
-      sanitizedComment = commentValidation.sanitized || '';
+    const nwcUrl = process.env.NOSTR_WALLET_CONNECT_URL;
+    if (!nwcUrl) {
+      logApiEvent('error', ENDPOINT, 'nwc_url_missing', { status: 500 });
+      return lnurlError('Service configuration error.', 500);
     }
 
-    const client = new NWCClient({ nostrWalletConnectUrl: NWC_URL });
-    const description = sanitizedComment || `Tip to brandon`;
+    // An invoice carries either a description or a description_hash, and LUD-06
+    // needs the hash. The LUD-12 comment travels in NIP-47 metadata instead.
+    const descriptionHash = await getLnurlDescriptionHash();
+    const result = await withNWCClient(nwcUrl, (client) =>
+      client.makeInvoice({
+        amount: amount.amountMsats,
+        description_hash: descriptionHash,
+        ...(comment.sanitized ? { metadata: { comment: comment.sanitized } } : {}),
+      })
+    );
 
-    const invoiceResult = await client.makeInvoice({
-      amount: amountValidation.sanitized!, // NWCClient expects amount in msats
-      description: description,
-      // You could add other parameters like expiry here if needed
-    });
-
-    if (!invoiceResult || !invoiceResult.invoice) {
-      throw new Error('Failed to generate invoice from NWC provider.');
+    if (!result?.invoice) {
+      logApiEvent('error', ENDPOINT, 'nwc_invalid_invoice', { status: 500 });
+      return lnurlError('Unable to process payment request.', 500);
     }
 
-    const responseData = {
-      pr: invoiceResult.invoice, // The BOLT-11 payment request
-      routes: [], // Optional: for more advanced payment routing, usually empty
-      // successAction: { tag: 'message', message: 'Payment successful! Thanks!' } // Optional
-    };
-
-    return NextResponse.json(responseData);
+    return NextResponse.json({ pr: result.invoice, routes: [] }, { headers: LNURL_CORS_HEADERS });
   } catch (error) {
-    console.error('Error generating LNURL invoice');
-    let reason = 'Failed to generate invoice.';
-    if (error instanceof Error) {
-      // Don't expose internal error details
-      reason = 'Unable to process payment request.';
-    }
-    return NextResponse.json({ status: 'ERROR', reason }, { status: 500 });
+    logApiEvent('error', ENDPOINT, nwcFailureEvent(error), { status: 500 });
+    return lnurlError('Unable to process payment request.', 500);
   }
 }

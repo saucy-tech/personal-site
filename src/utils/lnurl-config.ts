@@ -1,5 +1,9 @@
 import { SECURITY_CONSTANTS } from './security';
 
+// The address people type into a wallet. LUD-16 wallets compare it with the
+// text/identifier metadata entry, so it stays fixed even where SITE_URL differs.
+export const LIGHTNING_ADDRESS = 'brandon@saucy.tech';
+
 // LNURL-p configuration with security enhancements
 export const LNURL_CONFIG = {
   minSendable: Math.max(
@@ -18,11 +22,48 @@ export const LNURL_CONFIG = {
   metadata: JSON.stringify([
     ['text/plain', process.env.LNURL_METADATA_TEXT || 'Tip to brandon'],
     ['text/long-desc', process.env.LNURL_METADATA_DESC || 'Lightning tip jar for brandon'],
+    ['text/identifier', LIGHTNING_ADDRESS],
   ]),
-  // Security settings
-  maxRetries: 3,
-  requestTimeout: 30000, // 30 seconds
 } as const;
+
+// Browser wallets call both LNURL endpoints cross-origin (LUD-01).
+export const LNURL_CORS_HEADERS = { 'Access-Control-Allow-Origin': '*' } as const;
+
+/** Answer a CORS preflight. Export it as `OPTIONS` from each LNURL route. */
+export function lnurlPreflight(): Response {
+  return new Response(null, {
+    status: 204,
+    headers: {
+      ...LNURL_CORS_HEADERS,
+      'Access-Control-Allow-Methods': 'GET, OPTIONS',
+      'Access-Control-Allow-Headers': '*',
+    },
+  });
+}
+
+/**
+ * LUD-06: the invoice must commit to the SHA-256 of the exact metadata string
+ * the wallet was served. Returned as lowercase hex, the form NIP-47 expects.
+ */
+export async function getLnurlDescriptionHash(): Promise<string> {
+  const digest = await crypto.subtle.digest(
+    'SHA-256',
+    new TextEncoder().encode(LNURL_CONFIG.metadata)
+  );
+  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
+/** Parse the callback's `amount` query value: plain decimal digits only, in msats. */
+export function parseLnurlAmount(
+  raw: string
+): { valid: true; amountMsats: number } | { valid: false; error: string } {
+  if (!/^\d+$/.test(raw)) {
+    return { valid: false, error: 'Amount must be a positive integer.' };
+  }
+  const amountMsats = Number(raw);
+  const { valid, error } = validateLnurlAmount(amountMsats);
+  return valid ? { valid: true, amountMsats } : { valid: false, error: error ?? 'Invalid amount.' };
+}
 
 // Enhanced validation function with security checks
 export function validateLnurlAmount(amountMsats: number): { valid: boolean; error?: string } {
@@ -36,6 +77,11 @@ export function validateLnurlAmount(amountMsats: number): { valid: boolean; erro
     return { valid: false, error: 'Amount too large.' };
   }
 
+  // Invoices are issued in whole satoshis
+  if (amountMsats % 1000 !== 0) {
+    return { valid: false, error: 'Amount must be a whole number of satoshis (1000 msats).' };
+  }
+
   // Range validation
   if (amountMsats < LNURL_CONFIG.minSendable || amountMsats > LNURL_CONFIG.maxSendable) {
     return {
@@ -47,59 +93,51 @@ export function validateLnurlAmount(amountMsats: number): { valid: boolean; erro
   return { valid: true };
 }
 
-// Session tracking for payment security
-const paymentSessions = new Map<
+const ATTEMPT_WINDOW_MS = 30 * 60 * 1000;
+const MIN_ATTEMPT_INTERVAL_MS = 1000;
+const MAX_ATTEMPTS_PER_WINDOW = 10;
+const MAX_TRACKED_CLIENTS = 1000;
+
+// Insertion order is window-start order, so the oldest window is always first.
+const paymentAttempts = new Map<
   string,
-  {
-    amount: number;
-    timestamp: number;
-    attempts: number;
-    ip?: string;
-  }
+  { windowStart: number; lastAttempt: number; attempts: number }
 >();
 
-// Clean up old sessions periodically
-setInterval(
-  () => {
-    const now = Date.now();
-    const maxAge = 1000 * 60 * 30; // 30 minutes
-
-    for (const [key, session] of paymentSessions.entries()) {
-      if (now - session.timestamp > maxAge) {
-        paymentSessions.delete(key);
-      }
-    }
-  },
-  1000 * 60 * 5
-); // Clean up every 5 minutes
-
-// Track payment attempts for security monitoring
-export function trackPaymentAttempt(paymentHash: string, amount: number, ip?: string): boolean {
-  const session = paymentSessions.get(paymentHash);
+/**
+ * Record an invoice request and report whether it may go ahead. Call it before
+ * asking the wallet for an invoice, keyed by client IP.
+ *
+ * Allows one attempt per second and 10 per 30 minutes; rejected attempts do not
+ * extend the window. State is per isolate, so this only backs up rateLimit().
+ */
+export function trackPaymentAttempt(clientKey: string): boolean {
   const now = Date.now();
 
-  if (session) {
-    // Check for suspicious rapid attempts
-    if (now - session.timestamp < 1000) {
-      // Less than 1 second
-      return false; // Reject too rapid attempts
-    }
-
-    session.attempts += 1;
-    session.timestamp = now;
-
-    // Reject if too many attempts
-    if (session.attempts > 10) {
-      return false;
-    }
-  } else {
-    paymentSessions.set(paymentHash, {
-      amount,
-      timestamp: now,
-      attempts: 1,
-      ip,
-    });
+  // Prune on access rather than on a timer: a module-level interval keeps test
+  // processes open and does nothing useful on Workers.
+  for (const [key, { windowStart }] of paymentAttempts) {
+    if (now - windowStart < ATTEMPT_WINDOW_MS) break;
+    paymentAttempts.delete(key);
   }
 
+  const client = paymentAttempts.get(clientKey);
+  if (client) {
+    if (
+      now - client.lastAttempt < MIN_ATTEMPT_INTERVAL_MS ||
+      client.attempts >= MAX_ATTEMPTS_PER_WINDOW
+    ) {
+      return false;
+    }
+    client.attempts += 1;
+    client.lastAttempt = now;
+    return true;
+  }
+
+  if (paymentAttempts.size >= MAX_TRACKED_CLIENTS) {
+    const oldest = paymentAttempts.keys().next().value;
+    if (oldest !== undefined) paymentAttempts.delete(oldest);
+  }
+  paymentAttempts.set(clientKey, { windowStart: now, lastAttempt: now, attempts: 1 });
   return true;
 }
