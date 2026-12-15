@@ -93,12 +93,15 @@ export const metadata: Metadata = {
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  // Reading headers() opts every page into per-request rendering, on purpose: a
+  // nonce in script-src makes browsers ignore 'unsafe-inline', so the scripts below
+  // and Next's own inline hydration scripts all need this request's nonce.
+  // Prerendered HTML has none, and the CSP would block them. not-found.tsx reads
+  // headers() too, which is enough on its own to keep every page dynamic.
   const nonce = (await headers()).get('x-nonce') ?? undefined;
   const navItems = getSiteNavItems();
   const footerNavItems = getFooterNavItems();
-  // Site-level structured data (Person + WebSite). Rendered here, in the dynamic
-  // layout, so it carries the per-request nonce and stays CSP-compliant. The home
-  // page is statically prerendered and cannot emit a nonced inline script.
+  // Site-level structured data (Person + WebSite), shared by every page.
   const siteJsonLd = getSiteJsonLd({
     authorName: AUTHOR_NAME,
     authorImagePath: '/headshot.jpeg',
@@ -122,7 +125,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           suppressHydrationWarning
           type="application/ld+json"
           {...(nonce ? { nonce } : {})}
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(siteJsonLd) }}
+          // Escape `<` so no value can close the script element early.
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(siteJsonLd).replace(/</g, '\\u003c'),
+          }}
         />
       </head>
       <body className={`${ibmSans.variable} ${ibmMono.variable} font-sans antialiased`}>

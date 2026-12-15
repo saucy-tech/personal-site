@@ -37,8 +37,13 @@ export interface PostHeading {
   level: 2 | 3;
 }
 
+/** One post's precomputed data in `posts-data.generated.ts`; its HTML is stored separately. */
+export interface PostRecord {
+  meta: PostMeta;
+  headings: PostHeading[];
+}
+
 export interface Post extends PostMeta {
-  content: string;
   /** Post body pre-compiled to HTML at build time (see scripts/generate-posts-data.ts). */
   html: string;
   headings: PostHeading[];
