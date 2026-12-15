@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from 'next/server';
-import WebSocket from 'ws';
 import {
   rateLimit,
   createRateLimitResponse,
@@ -10,23 +9,11 @@ import {
   getClientIP,
   SECURITY_CONSTANTS,
 } from '@/utils/security';
+import { logApiEvent } from '@/utils/logger';
 import { trackPaymentAttempt } from '@/utils/lnurl-config';
+import { nwcFailureEvent, withNWCClient } from '@/utils/nwc-client';
 
-// Ensure a global WebSocket is available for Nostr Wallet Connect.
-// Cloudflare Workers (and Node >= 22) ship a native client whose upgrade
-// path the ws package can't use there — only shim when nothing native exists.
-declare global {
-  interface GlobalThis {
-    WebSocket: any;
-  }
-}
-if (typeof globalThis.WebSocket === 'undefined') {
-  globalThis.WebSocket = WebSocket as any;
-}
-
-import { getOrCreateNWCClient } from '@/utils/nwc-client';
-
-const NWC_URL = process.env.NOSTR_WALLET_CONNECT_URL || '';
+const ENDPOINT = '/api/invoice';
 
 export async function POST(request: NextRequest) {
   try {
@@ -39,8 +26,8 @@ export async function POST(request: NextRequest) {
     );
     if (!rateLimitResult.allowed) {
       logSecurityEvent('rate_limit_exceeded', {
-        endpoint: '/api/invoice',
-        ip: request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown',
+        endpoint: ENDPOINT,
+        ip: getClientIP(request),
         userAgent: request.headers.get('user-agent') || 'unknown',
       });
       return createRateLimitResponse(rateLimitResult.resetTime);
@@ -63,9 +50,9 @@ export async function POST(request: NextRequest) {
     const amountValidation = validators.lightningAmount(amount, 'sats');
     if (!amountValidation.valid) {
       logSecurityEvent('invalid_input', {
-        endpoint: '/api/invoice',
+        endpoint: ENDPOINT,
         reason: amountValidation.error,
-        ip: request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown',
+        ip: getClientIP(request),
       });
       return createSecureErrorResponse(amountValidation.error, 400);
     }
@@ -76,47 +63,46 @@ export async function POST(request: NextRequest) {
       return createSecureErrorResponse(memoValidation.error, 400);
     }
 
-    if (!NWC_URL) {
-      return createSecureErrorResponse('Service temporarily unavailable', 503, 'Missing NWC_URL');
+    const nwcUrl = process.env.NOSTR_WALLET_CONNECT_URL;
+    if (!nwcUrl) {
+      logApiEvent('error', ENDPOINT, 'nwc_url_missing', { status: 503 });
+      return createSecureErrorResponse('Service temporarily unavailable', 503);
     }
 
-    const client = getOrCreateNWCClient(NWC_URL);
-    const satsAmount = amountValidation.sanitized!;
+    // Must run before makeInvoice: a rejected request may not create a wallet invoice.
+    const clientIP = getClientIP(request);
+    if (!trackPaymentAttempt(clientIP)) {
+      logSecurityEvent('suspicious_request', {
+        endpoint: ENDPOINT,
+        reason: 'Rapid payment attempts detected',
+        ip: clientIP,
+      });
+      return createSecureErrorResponse('Too many rapid attempts', 429);
+    }
 
     try {
-      const result = await client.makeInvoice({
-        amount: satsAmount * 1000,
-        description: memoValidation.sanitized || 'Lightning Tip Jar',
-      });
+      const result = await withNWCClient(nwcUrl, (client) =>
+        client.makeInvoice({
+          amount: amountValidation.sanitized! * 1000,
+          description: memoValidation.sanitized || 'Lightning Tip Jar',
+        })
+      );
 
       if (!result?.invoice || !result.payment_hash) {
-        console.error('Nostr Wallet Connect makeInvoice returned no invoice');
+        logApiEvent('error', ENDPOINT, 'nwc_invalid_invoice', { status: 503 });
         return createSecureErrorResponse('Unable to process payment request', 503);
       }
 
-      const paymentRequest = result.invoice;
-      const paymentHash = result.payment_hash;
-
-      // Track payment attempt for security monitoring
-      const clientIP = getClientIP(request);
-      const trackingAllowed = trackPaymentAttempt(paymentHash, satsAmount, clientIP);
-
-      if (!trackingAllowed) {
-        logSecurityEvent('suspicious_request', {
-          endpoint: '/api/invoice',
-          reason: 'Rapid payment attempts detected',
-          ip: clientIP,
-        });
-        return createSecureErrorResponse('Too many rapid attempts', 429);
-      }
-
-      return NextResponse.json({ paymentRequest, paymentHash });
-    } catch (apiError) {
-      console.error('Nostr Wallet Connect makeInvoice error:');
+      return NextResponse.json({
+        paymentRequest: result.invoice,
+        paymentHash: result.payment_hash,
+      });
+    } catch (error) {
+      logApiEvent('error', ENDPOINT, nwcFailureEvent(error), { status: 503 });
       return createSecureErrorResponse('Unable to process payment request', 503);
     }
-  } catch (error) {
-    console.error('Error creating invoice:');
+  } catch {
+    logApiEvent('error', ENDPOINT, 'invoice_unhandled_error', { status: 500 });
     return createSecureErrorResponse('Failed to create invoice', 500);
   }
 }
@@ -145,26 +131,29 @@ export async function GET(request: NextRequest) {
     const hashValidation = validators.paymentHash(paymentHash);
     if (!hashValidation.valid) {
       logSecurityEvent('invalid_input', {
-        endpoint: '/api/invoice (GET)',
+        endpoint: ENDPOINT,
         reason: hashValidation.error,
-        ip: request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown',
+        ip: getClientIP(request),
       });
       return createSecureErrorResponse('Invalid payment hash format', 400);
     }
 
-    if (!NWC_URL) {
-      return createSecureErrorResponse('Service temporarily unavailable', 503, 'Missing NWC_URL');
+    const nwcUrl = process.env.NOSTR_WALLET_CONNECT_URL;
+    if (!nwcUrl) {
+      logApiEvent('error', ENDPOINT, 'nwc_url_missing', { status: 503 });
+      return createSecureErrorResponse('Service temporarily unavailable', 503);
     }
 
-    const client = getOrCreateNWCClient(NWC_URL);
     try {
-      const status = await client.lookupInvoice({ payment_hash: hashValidation.sanitized });
+      const status = await withNWCClient(nwcUrl, (client) =>
+        client.lookupInvoice({ payment_hash: hashValidation.sanitized })
+      );
       // invoice is settled if settled_at timestamp is present
       const paid = Boolean(status.settled_at);
       const preimage = status.preimage || null;
       return NextResponse.json({ paid, preimage });
-    } catch (apiError) {
-      console.error('Nostr Wallet Connect lookupInvoice error:');
+    } catch (error) {
+      logApiEvent('error', ENDPOINT, nwcFailureEvent(error));
 
       // For payment status checks, we return a "not paid" status rather than an error
       // This allows the UI to continue polling without showing an error
@@ -173,8 +162,8 @@ export async function GET(request: NextRequest) {
         error: 'Unable to verify payment status. Will try again.',
       });
     }
-  } catch (error) {
-    console.error('Error checking invoice status:');
+  } catch {
+    logApiEvent('error', ENDPOINT, 'invoice_status_unhandled_error');
     return NextResponse.json(
       { paid: false },
       { status: 200 } // Return 200 to avoid breaking the polling loop

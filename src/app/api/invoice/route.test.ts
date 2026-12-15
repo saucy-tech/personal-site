@@ -4,13 +4,13 @@
 
 import { NextRequest } from 'next/server';
 
-jest.mock('ws', () => class MockWebSocket {});
-
 const mockMakeInvoice = jest.fn();
 const mockLookupInvoice = jest.fn();
+const mockClose = jest.fn();
 const mockNWCClient = jest.fn().mockImplementation(() => ({
   makeInvoice: mockMakeInvoice,
   lookupInvoice: mockLookupInvoice,
+  close: mockClose,
 }));
 const mockTrackPaymentAttempt = jest.fn().mockReturnValue(true);
 
@@ -53,22 +53,35 @@ function makeGetRequest(paymentHash: string | null, ip = uniqueIP()) {
   });
 }
 
-async function loadRoute(nwcUrl: string | undefined = 'nwc://test-url') {
-  if (nwcUrl === undefined) {
-    delete process.env.NOSTR_WALLET_CONNECT_URL;
-  } else {
-    process.env.NOSTR_WALLET_CONNECT_URL = nwcUrl;
-  }
-
+async function loadRoute() {
   jest.resetModules();
-  // Use Jest's module loader so the route re-evaluates its module-level env capture.
   return require('@/app/api/invoice/route') as typeof import('@/app/api/invoice/route');
+}
+
+// Runs a request whose wallet call never answers, up to the NWC timeout.
+async function runUntilTimeout(walletCall: jest.Mock, send: () => Promise<Response>) {
+  jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate', 'queueMicrotask'] });
+  try {
+    const called = new Promise<void>((resolve) => {
+      walletCall.mockImplementationOnce(() => {
+        resolve();
+        return new Promise(() => {});
+      });
+    });
+    const pending = send();
+    await called;
+    await jest.advanceTimersByTimeAsync(10_000);
+    return await pending;
+  } finally {
+    jest.useRealTimers();
+  }
 }
 
 beforeEach(() => {
   mockMakeInvoice.mockReset();
   mockLookupInvoice.mockReset();
   mockNWCClient.mockClear();
+  mockClose.mockClear();
   mockTrackPaymentAttempt.mockReset();
   mockTrackPaymentAttempt.mockReturnValue(true);
   process.env.NOSTR_WALLET_CONNECT_URL = 'nwc://test-url';
@@ -137,7 +150,7 @@ describe('POST /api/invoice', () => {
       paymentHash: validHash,
     });
     expect(mockNWCClient).toHaveBeenCalledWith({ nostrWalletConnectUrl: 'nwc://test-url' });
-    expect(mockTrackPaymentAttempt).toHaveBeenCalledWith(validHash, 1000, expect.any(String));
+    expect(mockClose).toHaveBeenCalledTimes(1);
   });
 
   it('returns 503 when the NWC SDK throws', async () => {
@@ -150,18 +163,47 @@ describe('POST /api/invoice', () => {
     await expect(response.json()).resolves.toEqual({ error: 'Unable to process payment request' });
   });
 
-  it('returns 429 when rapid payment-attempt tracking rejects the hash', async () => {
-    mockMakeInvoice.mockResolvedValueOnce({
-      invoice: 'lnbc1000n1...',
-      payment_hash: validHash,
-    });
+  it('returns 503 when the wallet does not answer in time', async () => {
+    const { POST } = await loadRoute();
+    const response = await runUntilTimeout(mockMakeInvoice, () =>
+      POST(makePostRequest({ amount: 1000 }))
+    );
+
+    expect(response.status).toBe(503);
+    expect(mockClose).toHaveBeenCalledTimes(1);
+    expect(jest.mocked(console.error).mock.calls.join()).toContain('nwc_timeout');
+  });
+
+  it('rejects rapid attempts by client IP before creating a wallet invoice', async () => {
     mockTrackPaymentAttempt.mockReturnValueOnce(false);
 
     const { POST } = await loadRoute();
-    const response = await POST(makePostRequest({ amount: 1000, memo: 'burst test' }));
+    const response = await POST(makePostRequest({ amount: 1000, memo: 'burst test' }, '10.1.2.3'));
 
     expect(response.status).toBe(429);
     await expect(response.json()).resolves.toEqual({ error: 'Too many rapid attempts' });
+    expect(mockTrackPaymentAttempt).toHaveBeenCalledWith('10.1.2.3');
+    expect(mockNWCClient).not.toHaveBeenCalled();
+    expect(mockMakeInvoice).not.toHaveBeenCalled();
+  });
+
+  it('does not count an invalid request as a payment attempt', async () => {
+    const { POST } = await loadRoute();
+    await POST(makePostRequest({ amount: 0 }));
+
+    expect(mockTrackPaymentAttempt).not.toHaveBeenCalled();
+  });
+
+  it('reads the wallet URL on every request', async () => {
+    mockMakeInvoice.mockResolvedValue({ invoice: 'lnbc1', payment_hash: validHash });
+    const { POST } = await loadRoute();
+
+    delete process.env.NOSTR_WALLET_CONNECT_URL;
+    expect((await POST(makePostRequest({ amount: 1000 }))).status).toBe(503);
+
+    process.env.NOSTR_WALLET_CONNECT_URL = 'nwc://rotated';
+    expect((await POST(makePostRequest({ amount: 1000 }))).status).toBe(200);
+    expect(mockNWCClient).toHaveBeenCalledWith({ nostrWalletConnectUrl: 'nwc://rotated' });
   });
 });
 
@@ -217,5 +259,14 @@ describe('GET /api/invoice', () => {
       paid: false,
       error: 'Unable to verify payment status. Will try again.',
     });
+  });
+
+  it('returns paid=false when the wallet does not answer in time', async () => {
+    const { GET } = await loadRoute();
+    const response = await runUntilTimeout(mockLookupInvoice, () => GET(makeGetRequest(validHash)));
+
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toMatchObject({ paid: false });
+    expect(mockClose).toHaveBeenCalledTimes(1);
   });
 });

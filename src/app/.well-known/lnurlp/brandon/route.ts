@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { SITE_URL } from '@/utils/constants';
-import { LNURL_CONFIG } from '@/utils/lnurl-config';
+import { LNURL_CONFIG, LNURL_CORS_HEADERS, lnurlPreflight } from '@/utils/lnurl-config';
+
+export const OPTIONS = lnurlPreflight;
 
 export async function GET() {
   const username = 'brandon';
@@ -14,5 +16,5 @@ export async function GET() {
     commentAllowed: LNURL_CONFIG.commentAllowed,
   };
 
-  return NextResponse.json(responseData);
+  return NextResponse.json(responseData, { headers: LNURL_CORS_HEADERS });
 }
