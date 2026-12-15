@@ -10,8 +10,17 @@ describe('middleware', () => {
     const response = middleware(request);
 
     expect(response.headers.get('Content-Security-Policy')).toContain('script-src');
-    expect(response.headers.get('x-nonce')).toBeTruthy();
     expect(response.headers.get('Strict-Transport-Security')).toContain('max-age=');
+  });
+
+  it('forwards the nonce to the app without echoing it on the response', () => {
+    const response = middleware(new NextRequest('http://localhost/blog'));
+
+    // Next.js encodes request-header overrides as x-middleware-request-*.
+    const forwarded = response.headers.get('x-middleware-request-x-nonce');
+    expect(forwarded).toBeTruthy();
+    expect(response.headers.get('Content-Security-Policy')).toContain(`'nonce-${forwarded}'`);
+    expect(response.headers.get('x-nonce')).toBeNull();
   });
 
   it('uses extension-based matcher exclusion for static assets', () => {

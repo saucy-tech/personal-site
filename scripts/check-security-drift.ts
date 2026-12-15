@@ -14,7 +14,7 @@ function main(): void {
 
   if (issues.length === 0) {
     console.log(
-      'Security drift check passed: required headers and production CSP directives are present.'
+      'Security drift check passed: required headers and production CSP directives are present, and no directive allows a third-party origin.'
     );
     return;
   }

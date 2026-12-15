@@ -1,51 +1,106 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-import { logStructured } from '@/utils/logger';
 import { getSiteUrl } from '@/utils/constants';
+import { logApiEvent } from '@/utils/logger';
+import {
+  createRateLimitResponse,
+  getClientIP,
+  getMediaType,
+  logSecurityEvent,
+  parseHttpUrl,
+  rateLimit,
+  readBodyWithLimit,
+  SECURITY_CONSTANTS,
+} from '@/utils/security';
 
-function isOurUrl(url: string): boolean {
+const ENDPOINT = '/api/webmention';
+const MAX_BODY_BYTES = 16_384;
+const MAX_URL_LENGTH = 2_048;
+
+/** Host (with any non-default port), treating `www.` and the apex as one site. */
+function siteHost(url: URL): string {
+  return url.host.replace(/^www\./, '');
+}
+
+function isOurUrl(url: URL): boolean {
+  return siteHost(url) === siteHost(new URL(getSiteUrl()));
+}
+
+/** True when both URLs name one document, whatever the scheme, `www.` or fragment. */
+function isSamePage(a: URL, b: URL): boolean {
+  return siteHost(a) === siteHost(b) && a.pathname === b.pathname && a.search === b.search;
+}
+
+/** Pull the two parameters out of the body; null when the body cannot be parsed. */
+function parseMention(
+  mediaType: string,
+  body: string
+): { source?: unknown; target?: unknown } | null {
+  if (mediaType === 'application/x-www-form-urlencoded') {
+    return Object.fromEntries(new URLSearchParams(body));
+  }
   try {
-    const u = new URL(url);
-    const site = new URL(getSiteUrl());
-    return u.hostname === site.hostname;
+    return JSON.parse(body) as { source?: unknown; target?: unknown } | null;
   } catch {
-    return false;
+    return null;
   }
 }
 
 /**
- * Minimal Webmention receiver: validates target is this site, logs source for later integration.
- * @see https://www.w3.org/TR/webmention/
+ * Minimal Webmention receiver: validates the pair of URLs (§3.2.1) and logs the mention for
+ * later integration. It does not fetch the source or persist anything.
+ * @see https://www.w3.org/TR/webmention/#request-verification
  */
 export async function POST(request: NextRequest) {
-  const contentType = request.headers.get('content-type') ?? '';
-
-  let source = '';
-  let target = '';
-
-  if (contentType.includes('application/x-www-form-urlencoded')) {
-    const form = await request.formData();
-    source = String(form.get('source') ?? '');
-    target = String(form.get('target') ?? '');
-  } else if (contentType.includes('application/json')) {
-    const json = (await request.json().catch(() => null)) as {
-      source?: string;
-      target?: string;
-    } | null;
-    source = json?.source ?? '';
-    target = json?.target ?? '';
-  } else {
-    return NextResponse.json({ error: 'Unsupported content type' }, { status: 415 });
+  const rateLimitResult = await rateLimit(
+    request,
+    SECURITY_CONSTANTS.RATE_LIMIT_API,
+    SECURITY_CONSTANTS.RATE_LIMIT_WINDOW_MS,
+    'webmention'
+  );
+  if (!rateLimitResult.allowed) {
+    logSecurityEvent('rate_limit_exceeded', { endpoint: ENDPOINT, ip: getClientIP(request) });
+    return createRateLimitResponse(rateLimitResult.resetTime, SECURITY_CONSTANTS.RATE_LIMIT_API);
   }
 
-  if (!source || !target) {
-    return NextResponse.json({ error: 'source and target are required' }, { status: 400 });
+  const reject = (error: string, status = 400) => {
+    logSecurityEvent('invalid_input', { endpoint: ENDPOINT, reason: error });
+    return NextResponse.json({ error }, { status });
+  };
+
+  const mediaType = getMediaType(request);
+  if (mediaType !== 'application/x-www-form-urlencoded' && mediaType !== 'application/json') {
+    return reject('Unsupported content type', 415);
   }
 
-  if (!isOurUrl(target)) {
-    return NextResponse.json({ error: 'target must be on this site' }, { status: 400 });
+  const body = await readBodyWithLimit(request, MAX_BODY_BYTES);
+  if (body === null) {
+    return reject('Request too large', 413);
   }
 
-  logStructured('info', 'webmention_received', { source, target });
+  const { source, target } = parseMention(mediaType, body) ?? {};
+  if (typeof source !== 'string' || typeof target !== 'string' || !source || !target) {
+    return reject('source and target are required');
+  }
+
+  const sourceUrl = source.length <= MAX_URL_LENGTH ? parseHttpUrl(source) : null;
+  if (!sourceUrl) {
+    return reject('source must be a valid http(s) URL');
+  }
+
+  const targetUrl = target.length <= MAX_URL_LENGTH ? parseHttpUrl(target) : null;
+  if (!targetUrl || !isOurUrl(targetUrl)) {
+    return reject('target must be on this site');
+  }
+
+  if (isSamePage(sourceUrl, targetUrl)) {
+    return reject('source and target must be different URLs');
+  }
+
+  logApiEvent('info', ENDPOINT, 'webmention_received', {
+    sourceHost: sourceUrl.host,
+    sourcePath: sourceUrl.pathname,
+    targetPath: targetUrl.pathname,
+  });
   return NextResponse.json({ status: 'accepted' }, { status: 202 });
 }
