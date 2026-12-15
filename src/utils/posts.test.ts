@@ -1,10 +1,13 @@
+import fs from 'fs';
+import path from 'path';
+
+import ts from 'typescript';
+
 import {
-  extractPostHeadings,
   getAllPostsMeta,
   getPostBySlug,
   getPostOgImageUrl,
   getPostOgMeta,
-  getReadingTimeFromContent,
   getRelatedPosts,
 } from '@/utils/posts';
 import { POST_CATEGORIES } from '@/utils/post-taxonomy';
@@ -85,10 +88,6 @@ describe('posts utilities', () => {
     expect(futurePost?.slug).toBe('2026-04-05-he-is-not-here');
   });
 
-  it('all posts have valid frontmatter', () => {
-    expect(() => getAllPostsMeta({ includeFuture: true })).not.toThrow();
-  });
-
   it('serves build-compiled HTML for every post', async () => {
     const posts = getAllPostsMeta({ includeFuture: true });
     for (const meta of posts) {
@@ -102,9 +101,12 @@ describe('posts utilities', () => {
 
   it('compiled HTML carries the same heading ids the table of contents links to', async () => {
     const posts = getAllPostsMeta({ includeFuture: true });
-    const withHeadings = await getPostBySlug(posts.map((p) => p.slug).find((slug) => slug)!, {
-      includeFuture: true,
-    });
+    const withHeadings = await getPostBySlug(
+      posts.map((p) => p.slug).find((slug) => slug)!,
+      {
+        includeFuture: true,
+      }
+    );
     const candidates = await Promise.all(
       posts.map((p) => getPostBySlug(p.slug, { includeFuture: true }))
     );
@@ -116,42 +118,38 @@ describe('posts utilities', () => {
     }
   });
 
-  it('extracts headings and reading time from mdx content', () => {
-    const content = `---
-title: "Sample"
-date: "2026-04-05"
-excerpt: "Sample excerpt"
-category: "Daily Word"
----
+  it('keeps build-time parsers out of the runtime import graph', () => {
+    const srcDir = path.join(process.cwd(), 'src');
+    const visited = new Set<string>();
+    const packages = new Set<string>();
 
-## First Heading
+    const visit = (file: string) => {
+      if (visited.has(file)) {
+        return;
+      }
+      visited.add(file);
+      const { importedFiles } = ts.preProcessFile(fs.readFileSync(file, 'utf-8'));
+      for (const { fileName } of importedFiles) {
+        if (!/^(@\/|\.)/.test(fileName)) {
+          packages.add(fileName);
+          continue;
+        }
+        const target = fileName.startsWith('@/')
+          ? path.join(srcDir, fileName.slice(2))
+          : path.resolve(path.dirname(file), fileName);
+        const resolved = [`${target}.ts`, `${target}.tsx`].find((p) => fs.existsSync(p));
+        if (!resolved) {
+          throw new Error(`Cannot resolve "${fileName}" from ${file}`);
+        }
+        visit(resolved);
+      }
+    };
+    visit(path.join(srcDir, 'utils', 'posts.ts'));
 
-Some words in a paragraph.
-
-### Child Heading
-
-\`\`\`ts
-const hidden = "code block should not count";
-\`\`\`
-`;
-
-    expect(getReadingTimeFromContent(content)).toBe(1);
-    expect(extractPostHeadings(content)).toEqual([
-      { id: 'first-heading', text: 'First Heading', level: 2 },
-      { id: 'child-heading', text: 'Child Heading', level: 3 },
-    ]);
-  });
-
-  it('deduplicates repeated heading ids in order', () => {
-    const content = `## Takeaway
-### Takeaway
-## Takeaway`;
-
-    expect(extractPostHeadings(content)).toEqual([
-      { id: 'takeaway', text: 'Takeaway', level: 2 },
-      { id: 'takeaway-1', text: 'Takeaway', level: 3 },
-      { id: 'takeaway-2', text: 'Takeaway', level: 2 },
-    ]);
+    // Guards against the walk silently finding nothing.
+    expect([...visited].map((file) => path.basename(file))).toContain('posts-data.generated.ts');
+    // Only a type import from next; any parser added to the graph shows up here.
+    expect([...packages]).toEqual(['next']);
   });
 
   it('returns up to three related posts prioritized by category and tags', () => {

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
-import { CATEGORY_ALIASES } from '@/utils/post-taxonomy';
+// Relative, not `@/`: `pnpm gen:posts` loads this under ts-node without the path alias.
+import { CATEGORY_ALIASES } from './post-taxonomy';
 
 function isValidCalendarDate(value: string): boolean {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value.trim());
@@ -31,7 +32,7 @@ export const frontmatterSchema = z.object({
     }
 
     ctx.addIssue({
-      code: z.ZodIssueCode.custom,
+      code: 'custom',
       message: 'date must be a real calendar date in YYYY-MM-DD format',
     });
   }),
@@ -42,7 +43,7 @@ export const frontmatterSchema = z.object({
     }
 
     ctx.addIssue({
-      code: z.ZodIssueCode.custom,
+      code: 'custom',
       message: `"${val}" is not a valid category — valid values: ${[...new Set(Object.values(CATEGORY_ALIASES))].join(', ')}`,
     });
   }),
