@@ -46,6 +46,25 @@ function fakeLimiter(limit: number) {
   };
 }
 
+describe('per-isolate fallback store', () => {
+  it('evicts the oldest caller rather than growing without bound', async () => {
+    mockGetCloudflareContext.mockResolvedValue({ env: {} });
+    jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const callerIP = (n: number) => `10.40.${Math.floor(n / 250)}.${n % 250}`;
+    const hit = (n: number) => rateLimit(makeRequest(callerIP(n)), 1, WINDOW, 'eviction');
+
+    await hit(0);
+    expect((await hit(0)).allowed).toBe(false);
+
+    for (let n = 1; n <= SECURITY_CONSTANTS.RATE_LIMIT_FALLBACK_MAX_KEYS; n += 1) await hit(n);
+
+    // The newest caller is still counted; the oldest one's bucket is gone.
+    expect((await hit(SECURITY_CONSTANTS.RATE_LIMIT_FALLBACK_MAX_KEYS)).allowed).toBe(false);
+    expect((await hit(0)).allowed).toBe(true);
+    jest.restoreAllMocks();
+  });
+});
+
 describe('rateLimit with the runtime rate-limiting binding', () => {
   beforeEach(() => mockGetCloudflareContext.mockReset());
 

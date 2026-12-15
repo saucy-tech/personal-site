@@ -11,6 +11,7 @@ export const SECURITY_CONSTANTS = {
   RATE_LIMIT_API: 60, // requests per window for API routes
   RATE_LIMIT_INVOICE: 10, // requests per window for invoice creation
   RATE_LIMIT_SUBSCRIBE: 5, // requests per window for subscription
+  RATE_LIMIT_FALLBACK_MAX_KEYS: 5_000, // callers tracked by the per-isolate fallback
 
   // Request limits
   MAX_REQUEST_SIZE: 1024 * 1024, // 1MB
@@ -43,6 +44,18 @@ interface RateLimitBucket {
  * misconfigured deploy — and it says so loudly when it engages.
  */
 const rateLimitStore = new Map<string, RateLimitBucket>();
+
+/** Start a caller's window, evicting the oldest window once the store is full. */
+function startRateLimitBucket(key: string, bucket: RateLimitBucket): void {
+  // Re-insert rather than overwrite so Map order stays oldest-window-first.
+  rateLimitStore.delete(key);
+  if (rateLimitStore.size >= SECURITY_CONSTANTS.RATE_LIMIT_FALLBACK_MAX_KEYS) {
+    const oldestKey = rateLimitStore.keys().next().value;
+    if (oldestKey !== undefined) rateLimitStore.delete(oldestKey);
+  }
+  rateLimitStore.set(key, bucket);
+}
+
 const UPSTASH_REDIS_REST_URL = process.env.UPSTASH_REDIS_REST_URL;
 const UPSTASH_REDIS_REST_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN;
 
@@ -226,7 +239,8 @@ async function rateLimitWithBinding(
     return { allowed: success, resetTime, remaining: success ? maxRequests - 1 : 0 };
   } catch (error) {
     logStructured('error', 'rate_limit_backend_error', {
-      message: error instanceof Error ? error.message : 'unknown',
+      key: key.split(':')[0],
+      errorName: error instanceof Error ? error.name : 'unknown',
     });
     // Deny. A limiter that cannot count must not wave traffic through.
     return { allowed: false, resetTime, remaining: 0 };
@@ -268,7 +282,7 @@ export async function rateLimit(
       count: 1,
       expires: now + windowMs,
     };
-    rateLimitStore.set(key, newBucket);
+    startRateLimitBucket(key, newBucket);
 
     return {
       allowed: true,
@@ -428,13 +442,34 @@ const REQUIRED_CSP_SUBSTRINGS = [
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",
-  // Pinned with the trailing ';' so widening a directive back to a bare scheme
-  // (https:, wss:) is drift. The allowlist is derived from a crawl of the built
-  // site; see docs/runbooks/csp-origins.md before changing these.
-  "img-src 'self' data: blob: https://www.google.com https://*.gstatic.com;",
+  // Pinned with the trailing ';' so widening a directive is drift. The allowlist
+  // is derived from a crawl of the built site; see docs/runbooks/csp-origins.md
+  // before changing these.
+  "img-src 'self' data: blob:;",
   "font-src 'self' data:;",
   "connect-src 'self';",
+  "media-src 'self';",
+  "worker-src 'none';",
 ] as const;
+
+// The site loads nothing from another origin, so every source in the policy is
+// either a quoted keyword/nonce or one of these local schemes.
+const LOCAL_CSP_SCHEMES = ['data:', 'blob:'];
+
+/** Sources that let another origin, or inline script without the nonce, run. */
+function getDisallowedCspSources(csp: string): string[] {
+  return csp.split(';').flatMap((part) => {
+    const [directive = '', ...sources] = part.trim().split(/\s+/);
+    if (directive === 'report-uri') return []; // where reports go, not what may load
+    return sources
+      .filter((source) =>
+        source.startsWith("'")
+          ? directive.startsWith('script-src') && source === "'unsafe-inline'"
+          : !LOCAL_CSP_SCHEMES.includes(source)
+      )
+      .map((source) => `CSP ${directive} must not allow ${source}`);
+  });
+}
 
 // The CSP branches on environment (development allows 'unsafe-eval' for HMR).
 // These pins define what the production branch must and must not serve, so the
@@ -465,6 +500,8 @@ export function getSecurityHeaderDriftIssues(
     }
   }
 
+  issues.push(...getDisallowedCspSources(csp));
+
   if (options.expectProductionPolicy) {
     for (const requiredPart of PRODUCTION_REQUIRED_CSP_SUBSTRINGS) {
       if (!csp.includes(requiredPart)) {
@@ -490,7 +527,7 @@ export function assertSecurityHeadersHaveRequiredDirectives(headers: Record<stri
 }
 
 /**
- * Security headers configuration with production canvas support
+ * Security headers configuration
  * Platform-neutral: behaves the same on Cloudflare Workers (OpenNext), Node, and `next dev`
  */
 export function getSecurityHeaders(options: { nonce?: string } = {}): Record<string, string> {
@@ -536,22 +573,21 @@ export function getSecurityHeaders(options: { nonce?: string } = {}): Record<str
   const cspDirectives = [
     "default-src 'self'",
 
-    // Script sources: 'unsafe-inline' is required for Next.js App Router chunks/scripts that
-    // do not receive per-request nonces from middleware. Nonce remains for tagged inline scripts.
+    // Script sources: every page is rendered per request, so Next.js stamps the middleware
+    // nonce on each script it emits and no 'unsafe-inline' is needed. (Browsers ignore
+    // 'unsafe-inline' next to a nonce anyway.) A statically prerendered page could not carry
+    // the nonce, and its inline scripts would be blocked.
     // eval only in local development (HMR/React Refresh).
-    isDevelopment
-      ? `script-src 'self' 'unsafe-inline'${nonce ? ` 'nonce-${nonce}'` : ''} 'unsafe-eval' blob:`
-      : `script-src 'self' 'unsafe-inline'${nonce ? ` 'nonce-${nonce}'` : ''} blob:`,
+    `script-src 'self'${nonce ? ` 'nonce-${nonce}'` : ''}${isDevelopment ? " 'unsafe-eval'" : ''}`,
     // Element-specific sources to satisfy browsers that split elem vs attr policies
-    `script-src-elem 'self' 'unsafe-inline'${nonce ? ` 'nonce-${nonce}'` : ''} blob:`,
+    `script-src-elem 'self'${nonce ? ` 'nonce-${nonce}'` : ''}`,
 
     // Style sources - allow data: for any inlined style blocks if emitted
     "style-src 'self' 'unsafe-inline' data:",
     "style-src-elem 'self' 'unsafe-inline'",
 
-    // Image sources. The only cross-origin images are the /notes favicons,
-    // fetched from www.google.com and redirected to t{0-3}.gstatic.com.
-    "img-src 'self' data: blob: https://www.google.com https://*.gstatic.com",
+    // Images are all same-origin, including the /notes tool icons (public/icons/tools).
+    "img-src 'self' data: blob:",
 
     // Fonts are self-hosted by next/font; nothing loads from a CDN.
     "font-src 'self' data:",
@@ -560,18 +596,15 @@ export function getSecurityHeaders(options: { nonce?: string } = {}): Record<str
     // WebSocket and the BTC price lookup happen server-side in those routes.
     "connect-src 'self'",
 
-    // Media sources for canvas-generated content
-    "media-src 'self' data: blob:",
+    // Recorded devotions (public/audio), played by DevotionAudio on their posts.
+    "media-src 'self'",
 
     // Security restrictions
     "object-src 'none'",
     "frame-src 'none'",
 
-    // Worker sources - essential for canvas operations
-    "worker-src 'self' blob: data:",
-
-    // Child contexts for Web Workers and canvas
-    "child-src 'self' blob: data:",
+    // No page starts a web or service worker.
+    "worker-src 'none'",
 
     // PWA and security directives
     "manifest-src 'self'",
@@ -603,9 +636,13 @@ export function getSecurityHeaders(options: { nonce?: string } = {}): Record<str
 }
 
 /**
- * Create a rate-limited response with proper headers
+ * Create a rate-limited response with proper headers. Pass the same `limit` the
+ * route gave `rateLimit()` so X-RateLimit-Limit reports the real allowance.
  */
-export function createRateLimitResponse(resetTime: number): NextResponse {
+export function createRateLimitResponse(
+  resetTime: number,
+  limit: number = SECURITY_CONSTANTS.RATE_LIMIT_API
+): NextResponse {
   const response = NextResponse.json(
     {
       error: 'Rate limit exceeded',
@@ -615,7 +652,7 @@ export function createRateLimitResponse(resetTime: number): NextResponse {
   );
 
   response.headers.set('Retry-After', Math.ceil((resetTime - Date.now()) / 1000).toString());
-  response.headers.set('X-RateLimit-Limit', '60');
+  response.headers.set('X-RateLimit-Limit', limit.toString());
   response.headers.set('X-RateLimit-Remaining', '0');
   response.headers.set('X-RateLimit-Reset', Math.ceil(resetTime / 1000).toString());
 
@@ -660,6 +697,49 @@ export async function validateRequestSize(
 }
 
 /**
+ * Read a request body as text, giving up as soon as it passes `maxBytes` instead
+ * of buffering it first. Returns null when the body is too large.
+ */
+export async function readBodyWithLimit(
+  request: Request,
+  maxBytes: number
+): Promise<string | null> {
+  if (!request.body) return '';
+
+  const reader = request.body.getReader();
+  const decoder = new TextDecoder();
+  let text = '';
+  let bytesRead = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) return text + decoder.decode();
+    bytesRead += value.byteLength;
+    if (bytesRead > maxBytes) {
+      // Not awaited: the sender may never acknowledge, and the answer is known.
+      reader.cancel().catch(() => {});
+      return null;
+    }
+    text += decoder.decode(value, { stream: true });
+  }
+}
+
+/** The request's media type, lowercased and without parameters such as charset. */
+export function getMediaType(request: Request): string {
+  return (request.headers.get('content-type') ?? '').replace(/;.*$/, '').trim().toLowerCase();
+}
+
+/** Parse an absolute http(s) URL from untrusted input; null for anything else. */
+export function parseHttpUrl(value: unknown): URL | null {
+  if (typeof value !== 'string') return null;
+  try {
+    const url = new URL(value);
+    return url.protocol === 'http:' || url.protocol === 'https:' ? url : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Parse JSON request body while enforcing a hard byte limit.
  * This protects routes even when Content-Length is missing or inaccurate.
  */
@@ -672,9 +752,8 @@ export async function parseJsonBody<T = unknown>(
     return { valid: false, error: sizeValidation.error };
   }
 
-  const rawBody = await request.text();
-  const bodySize = new TextEncoder().encode(rawBody).byteLength;
-  if (bodySize > maxSizeBytes) {
+  const rawBody = await readBodyWithLimit(request, maxSizeBytes);
+  if (rawBody === null) {
     return {
       valid: false,
       error: `Request too large (max: ${maxSizeBytes} bytes)`,

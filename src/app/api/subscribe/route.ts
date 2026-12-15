@@ -5,10 +5,11 @@ import {
   createSecureErrorResponse,
   validators,
   parseJsonBody,
+  getClientIP,
   logSecurityEvent,
   SECURITY_CONSTANTS,
 } from '@/utils/security';
-import { logApiEvent, logStructured } from '@/utils/logger';
+import { logApiEvent } from '@/utils/logger';
 import { SITE_URL } from '@/utils/constants';
 
 type SubscribeBody = {
@@ -17,17 +18,6 @@ type SubscribeBody = {
   company?: unknown;
   website?: unknown;
 };
-
-function extractKitErrors(data: unknown): string {
-  if (!data || typeof data !== 'object') {
-    return '';
-  }
-  const errors = (data as Record<string, unknown>).errors;
-  if (Array.isArray(errors)) {
-    return errors.filter((e): e is string => typeof e === 'string').join('; ');
-  }
-  return '';
-}
 
 export async function POST(req: NextRequest) {
   try {
@@ -40,10 +30,12 @@ export async function POST(req: NextRequest) {
     if (!rateLimitResult.allowed) {
       logSecurityEvent('rate_limit_exceeded', {
         endpoint: '/api/subscribe',
-        ip: req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown',
-        userAgent: req.headers.get('user-agent') || 'unknown',
+        ip: getClientIP(req),
       });
-      return createRateLimitResponse(rateLimitResult.resetTime);
+      return createRateLimitResponse(
+        rateLimitResult.resetTime,
+        SECURITY_CONSTANTS.RATE_LIMIT_SUBSCRIBE
+      );
     }
 
     const bodyResult = await parseJsonBody<SubscribeBody>(req);
@@ -59,10 +51,7 @@ export async function POST(req: NextRequest) {
       (typeof company === 'string' && company.trim()) ||
       (typeof website === 'string' && website.trim());
     if (honeypot) {
-      logStructured('warn', 'subscribe_honeypot_triggered', {
-        endpoint: '/api/subscribe',
-        ip: req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown',
-      });
+      logApiEvent('warn', '/api/subscribe', 'subscribe_honeypot_triggered');
       return NextResponse.json({ success: true });
     }
 
@@ -71,7 +60,7 @@ export async function POST(req: NextRequest) {
       logSecurityEvent('invalid_input', {
         endpoint: '/api/subscribe',
         reason: emailValidation.error,
-        ip: req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown',
+        ip: getClientIP(req),
       });
       return createSecureErrorResponse(emailValidation.error, 400);
     }
@@ -109,22 +98,18 @@ export async function POST(req: NextRequest) {
       if (!createResponse.ok) {
         logApiEvent('error', '/api/subscribe', 'kit_create_subscriber_error', {
           status: createResponse.status,
-          responseData: createData,
         });
-        const clientMessage =
-          createResponse.status === 422 && extractKitErrors(createData)
-            ? 'Please check your email address and try again.'
-            : 'Failed to subscribe';
         clearTimeout(timeoutId);
-        return createSecureErrorResponse(clientMessage, 502);
+        // The email is the only thing this call sends, so a 422 is about the email.
+        return createResponse.status === 422
+          ? createSecureErrorResponse('Please check your email address and try again.', 400)
+          : createSecureErrorResponse('Failed to subscribe', 502);
       }
 
       const subscriberId = (createData as { subscriber?: { id?: unknown } })?.subscriber?.id;
       if (typeof subscriberId !== 'number') {
         clearTimeout(timeoutId);
-        logApiEvent('error', '/api/subscribe', 'kit_invalid_subscriber_payload', {
-          responseData: createData,
-        });
+        logApiEvent('error', '/api/subscribe', 'kit_invalid_subscriber_payload');
         return createSecureErrorResponse('Failed to subscribe', 502);
       }
 
@@ -142,19 +127,14 @@ export async function POST(req: NextRequest) {
       clearTimeout(timeoutId);
 
       if (!formResponse.ok) {
-        const formData: unknown = await formResponse.json().catch(() => ({}));
         logApiEvent('error', '/api/subscribe', 'kit_add_to_form_error', {
           status: formResponse.status,
-          responseData: formData,
         });
         return createSecureErrorResponse('Failed to subscribe', 502);
       }
 
-      // 200 = was already on the form; 201 = newly added.
-      if (formResponse.status === 200) {
-        return NextResponse.json({ success: true, alreadySubscribed: true });
-      }
-
+      // Kit answers 200 for someone already on the form and 201 for a new subscriber.
+      // Never pass that on: it would tell anyone whether an address is subscribed.
       return NextResponse.json({ success: true });
     } catch (fetchError) {
       clearTimeout(timeoutId);
@@ -165,13 +145,13 @@ export async function POST(req: NextRequest) {
       }
 
       logApiEvent('error', '/api/subscribe', 'convertkit_request_failed', {
-        message: fetchError instanceof Error ? fetchError.message : 'unknown',
+        errorName: fetchError instanceof Error ? fetchError.name : 'unknown',
       });
       return createSecureErrorResponse('Failed to subscribe', 502);
     }
   } catch (error) {
     logApiEvent('error', '/api/subscribe', 'subscribe_unhandled_error', {
-      message: error instanceof Error ? error.message : 'unknown',
+      errorName: error instanceof Error ? error.name : 'unknown',
     });
     return createSecureErrorResponse('Service temporarily unavailable', 500);
   }

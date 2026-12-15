@@ -9,6 +9,9 @@ import {
   getSecurityHeaders,
   getSecurityHeaderDriftIssues,
   assertSecurityHeadersHaveRequiredDirectives,
+  createRateLimitResponse,
+  parseHttpUrl,
+  readBodyWithLimit,
 } from '@/utils/security';
 import { NextRequest } from 'next/server';
 
@@ -360,6 +363,54 @@ describe('parseJsonBody', () => {
   });
 });
 
+describe('readBodyWithLimit', () => {
+  const withBody = (body?: BodyInit) =>
+    new Request('http://localhost/api/test', { method: 'POST', body });
+
+  it('returns the decoded body at exactly the byte limit', async () => {
+    // Three bytes per character, so this also checks the limit counts bytes.
+    await expect(readBodyWithLimit(withBody('€€'), 6)).resolves.toBe('€€');
+  });
+
+  it('returns null one byte past the limit', async () => {
+    await expect(readBodyWithLimit(withBody('€€'), 5)).resolves.toBeNull();
+  });
+
+  it('returns an empty string when there is no body', async () => {
+    await expect(readBodyWithLimit(withBody(), 5)).resolves.toBe('');
+  });
+});
+
+describe('parseHttpUrl', () => {
+  it.each(['http://example.com/', 'https://example.com/a?b=c#d'])('parses %s', (value) => {
+    expect(parseHttpUrl(value)?.href).toBe(value);
+  });
+
+  it.each(['', 'example.com', 'ftp://example.com/', 'javascript:alert(1)', null, 42])(
+    'rejects %p',
+    (value) => {
+      expect(parseHttpUrl(value)).toBeNull();
+    }
+  );
+});
+
+describe('createRateLimitResponse', () => {
+  it('reports the limit of the tier that refused the request', () => {
+    const response = createRateLimitResponse(
+      Date.now() + 30_000,
+      SECURITY_CONSTANTS.RATE_LIMIT_SUBSCRIBE
+    );
+    expect(response.status).toBe(429);
+    expect(response.headers.get('X-RateLimit-Limit')).toBe('5');
+    expect(response.headers.get('X-RateLimit-Remaining')).toBe('0');
+    expect(Number(response.headers.get('Retry-After'))).toBeGreaterThan(0);
+  });
+
+  it('defaults to the general API limit', () => {
+    expect(createRateLimitResponse(Date.now()).headers.get('X-RateLimit-Limit')).toBe('60');
+  });
+});
+
 describe('getSecurityHeaders', () => {
   it('includes nonce in script directives when provided', () => {
     const headers = getSecurityHeaders({ nonce: 'testnonce' });
@@ -427,6 +478,51 @@ describe('getSecurityHeaders environment policy', () => {
     const csp = getSecurityHeaders({ nonce: 'testnonce' })['Content-Security-Policy'];
     expect(csp).not.toContain("'unsafe-eval'");
     expect(csp).toContain('upgrade-insecure-requests');
+  });
+
+  it('loads nothing from another origin and allows no inline script without the nonce', () => {
+    for (const env of ['production', 'development']) {
+      setNodeEnv(env);
+      const csp = getSecurityHeaders({ nonce: 'testnonce' })['Content-Security-Policy'];
+      expect(csp).not.toMatch(/https?:|wss?:|\*/);
+      expect(csp).toContain("img-src 'self' data: blob:;");
+      expect(csp).toContain("media-src 'self';");
+      expect(csp).toContain("worker-src 'none';");
+      expect(csp).not.toContain('child-src');
+      expect(csp).not.toMatch(/script-src[^;]*'unsafe-inline'/);
+      expect(csp).not.toMatch(/script-src[^;]*blob:/);
+    }
+  });
+
+  it.each([
+    ['img-src', 'https://www.google.com'],
+    ['img-src', 'https://*.gstatic.com'],
+    ['connect-src', 'wss:'],
+    ['style-src', 'fonts.googleapis.com'],
+    ['script-src', "'unsafe-inline'"],
+    ['script-src-elem', "'unsafe-inline'"],
+  ])('drift check rejects %s %s', (directive, source) => {
+    setNodeEnv('production');
+    const headers = getSecurityHeaders({ nonce: 'testnonce' });
+    headers['Content-Security-Policy'] = headers['Content-Security-Policy'].replace(
+      `${directive} `,
+      `${directive} ${source} `
+    );
+    expect(getSecurityHeaderDriftIssues(headers)).toContain(
+      `CSP ${directive} must not allow ${source}`
+    );
+  });
+
+  it('drift check accepts the same-origin violation report endpoint', () => {
+    setNodeEnv('production');
+    process.env.ENABLE_CSP_VIOLATION_REPORTS = '1';
+    try {
+      const headers = getSecurityHeaders({ nonce: 'testnonce' });
+      expect(headers['Content-Security-Policy']).toContain('/api/csp-report');
+      expect(getSecurityHeaderDriftIssues(headers, { expectProductionPolicy: true })).toEqual([]);
+    } finally {
+      delete process.env.ENABLE_CSP_VIOLATION_REPORTS;
+    }
   });
 
   it('drift check rejects the development policy when production policy is expected', () => {

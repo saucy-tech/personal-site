@@ -94,19 +94,36 @@ describe('POST /api/subscribe', () => {
     expect(global.fetch).not.toHaveBeenCalled();
   });
 
-  it('returns 200 with alreadySubscribed when Kit reports the form membership exists', async () => {
-    (global.fetch as jest.Mock)
-      .mockResolvedValueOnce(
-        new Response(JSON.stringify({ subscriber: { id: 767 } }), { status: 200 })
-      )
-      .mockResolvedValueOnce(
-        new Response(JSON.stringify({ subscriber: { id: 767 } }), { status: 200 })
+  it('answers the same for new and existing subscribers', async () => {
+    const answers: Array<{ status: number; body: string }> = [];
+    // Kit answers 201 for a new subscriber and 200 for one it already has.
+    for (const kitStatus of [201, 200]) {
+      (global.fetch as jest.Mock).mockImplementation(() =>
+        Promise.resolve(
+          new Response(JSON.stringify({ subscriber: { id: 767 } }), { status: kitStatus })
+        )
       );
+      const response = await POST(makeRequest({ email: 'user@example.com' }));
+      answers.push({ status: response.status, body: await response.text() });
+    }
+
+    expect(answers[0]).toEqual({ status: 200, body: '{"success":true}' });
+    expect(answers[1]).toEqual(answers[0]);
+  });
+
+  it('returns 400 when Kit rejects the email address', async () => {
+    const error = jest.spyOn(console, 'error').mockImplementation(() => {});
+    (global.fetch as jest.Mock).mockResolvedValueOnce(
+      new Response(JSON.stringify({ errors: ['user@example.com is invalid'] }), { status: 422 })
+    );
 
     const response = await POST(makeRequest({ email: 'user@example.com' }));
 
-    expect(response.status).toBe(200);
-    await expect(response.json()).resolves.toEqual({ success: true, alreadySubscribed: true });
+    expect(response.status).toBe(400);
+    await expect(response.json()).resolves.toEqual({
+      error: 'Please check your email address and try again.',
+    });
+    expect(JSON.stringify(error.mock.calls)).not.toContain('user@example.com');
   });
 
   it('returns 400 for an invalid email', async () => {
@@ -159,5 +176,6 @@ describe('POST /api/subscribe', () => {
 
     expect(response.status).toBe(429);
     expect(response.headers.get('Retry-After')).not.toBeNull();
+    expect(response.headers.get('X-RateLimit-Limit')).toBe('5');
   });
 });

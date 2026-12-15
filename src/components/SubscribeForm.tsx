@@ -27,23 +27,9 @@ export default function SubscribeForm() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, company: honeypot }),
       });
-      let already = false;
-      if (res.ok) {
-        try {
-          const data = (await res.json()) as { success?: boolean; alreadySubscribed?: boolean };
-          already = Boolean(data.alreadySubscribed);
-        } catch {
-          // ignore
-        }
-      }
       if (res.ok) {
         setStatus('success');
         setEmail('');
-        if (already) {
-          setServerMessage("You're already on the list — no need to sign up again.");
-        } else {
-          setServerMessage(null);
-        }
       } else {
         let message: string | null = null;
         try {
@@ -113,11 +99,13 @@ export default function SubscribeForm() {
       </p>
       <p id={statusMessageId} aria-live="polite" className="sr-only">
         {status === 'loading' ? 'Submitting your subscription request.' : ''}
-        {status === 'success' ? 'Subscription successful. Check your inbox for confirmation.' : ''}
+        {status === 'success'
+          ? 'You’re on the list. If you’re new here, check your inbox to confirm.'
+          : ''}
       </p>
       {status === 'success' && (
         <p className="text-center font-medium text-(--status-success)">
-          {serverMessage ?? 'Check your inbox for confirmation! 🎉'}
+          You’re on the list. If you’re new here, check your inbox to confirm. 🎉
         </p>
       )}
       {(validationError || status === 'error') && (

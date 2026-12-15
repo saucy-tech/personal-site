@@ -19,7 +19,6 @@ export function middleware(request: NextRequest) {
   Object.entries(securityHeaders).forEach(([key, value]) => {
     response.headers.set(key, value);
   });
-  response.headers.set('x-nonce', nonce);
 
   return response;
 }
