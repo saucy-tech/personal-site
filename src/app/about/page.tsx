@@ -10,7 +10,7 @@ import { pageMetadata } from '@/utils/open-graph';
 export const metadata: Metadata = pageMetadata({
   title: 'About',
   description:
-    'Brandon Sauceda is a software engineer in Georgia building his own software products, plus a few client projects a year.',
+    'Brandon Sauceda is an IT Applications and GIS Manager and software engineer in Georgia building his own software products, plus a few client projects a year.',
   path: '/about',
   type: 'profile',
 });

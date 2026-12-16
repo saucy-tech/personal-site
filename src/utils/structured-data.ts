@@ -1,3 +1,4 @@
+import { portfolioAbout } from '@/data/portfolio-about';
 import {
   SITE_DESCRIPTION,
   SITE_DESCRIPTION_HIRING,
@@ -50,7 +51,7 @@ export function getSiteJsonLd(input: SiteJsonLdInput): {
         name: input.authorName,
         url: SITE_URL,
         image: absoluteUrl(input.authorImagePath),
-        jobTitle: 'Software Engineer',
+        jobTitle: portfolioAbout.title,
         description: SITE_DESCRIPTION_HIRING,
         sameAs: input.sameAs,
       },

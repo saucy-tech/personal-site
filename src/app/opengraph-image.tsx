@@ -11,9 +11,9 @@ export const contentType = OG_CONTENT_TYPE;
 
 export default function OGImage() {
   return renderOgCard({
-    label: 'Software engineer',
+    label: 'Software & GIS',
     title: portfolioAbout.headline,
-    subtitle: 'Independent software engineer building his own products',
+    subtitle: portfolioAbout.title,
     footer: about.products.map((product) => product.name).join(' · '),
   });
 }

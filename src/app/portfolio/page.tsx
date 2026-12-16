@@ -22,7 +22,7 @@ import { pageMetadata } from '@/utils/open-graph';
 import { getProfilePageJsonLd } from '@/utils/structured-data';
 
 const PORTFOLIO_DESCRIPTION =
-  'Brandon Sauceda, independent software engineer behind The Morning Portion, Train Every Day, The Home Hive, and GIS Plugins. Client work, ten years of public-sector systems, awards, and downloadable résumé.';
+  'Brandon Sauceda, IT Applications and GIS Manager and software engineer behind The Morning Portion, Train Every Day, The Home Hive, and GIS Plugins. Client work, ten years of public-sector systems, awards, and downloadable résumé.';
 
 // The page renders one "updated" date, so take the newest of the sections it draws from.
 // ISO dates compare lexically, so a string comparison is enough.

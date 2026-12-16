@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 
+import { portfolioAbout } from '@/data/portfolio-about';
 import { SITE_NAME } from '@/utils/constants';
 
 type OpenGraph = NonNullable<Metadata['openGraph']>;
@@ -13,7 +14,7 @@ export const DEFAULT_OG_IMAGE = {
   width: 1200,
   height: 630,
   type: 'image/png',
-  alt: 'Brandon Sauceda, independent software engineer — saucy.tech',
+  alt: `${portfolioAbout.headline}, ${portfolioAbout.title} — saucy.tech`,
 } as const;
 
 /**

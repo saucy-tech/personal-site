@@ -16,7 +16,7 @@ import { pageMetadata } from '@/utils/open-graph';
 
 export const metadata: Metadata = pageMetadata({
   description:
-    'Brandon Sauceda is a software engineer, independent builder, and creator of The Morning Portion.',
+    'Brandon Sauceda is an IT Applications and GIS Manager, software engineer, and creator of The Morning Portion.',
   path: '/',
 });
 
