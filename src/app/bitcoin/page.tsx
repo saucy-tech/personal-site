@@ -3,29 +3,14 @@ import Image from 'next/image';
 import Link from 'next/link';
 
 import PageLayout from '@/components/PageLayout';
-import { SITE_NAME } from '@/utils/constants';
+import { pageMetadata } from '@/utils/open-graph';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'Bitcoin Resources',
   description: 'Explore the ideas and resources that shaped my understanding of Bitcoin.',
-  alternates: {
-    canonical: '/bitcoin',
-  },
-  openGraph: {
-    title: 'Learn About Bitcoin',
-    description: 'Explore the ideas and resources that shaped my understanding of Bitcoin.',
-    url: '/bitcoin',
-    type: 'website',
-    images: [
-      {
-        url: '/bitcoin-journey.png',
-        width: 1024,
-        height: 1536,
-        alt: `${SITE_NAME} - Bitcoin`,
-      },
-    ],
-  },
-};
+  path: '/bitcoin',
+  ownCardAlt: 'Bitcoin Resources: the ideas that shaped how I understand Bitcoin',
+});
 
 // Theme tokens, so the cards and links follow all four palettes.
 const cardClass = 'rounded-sm border border-(--surface-border) bg-(--surface) p-6';

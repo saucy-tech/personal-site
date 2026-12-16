@@ -5,9 +5,7 @@ import PageLayout from '@/components/PageLayout';
 import { PlanMarks } from '@/components/PlanMarks';
 import { fieldNotesLastUpdated, fieldNotesSections } from '@/data/field-notes';
 import { cn, formatPostDate } from '@/utils/helpers';
-import { SITE_NAME } from '@/utils/constants';
-
-const FIELD_NOTES_OG_IMAGE = '/notes/opengraph-image';
+import { pageMetadata } from '@/utils/open-graph';
 
 function ToolFavicon({ homepage, icon }: { homepage: string; icon?: string }) {
   let hostname: string;
@@ -31,33 +29,12 @@ function ToolFavicon({ homepage, icon }: { homepage: string; icon?: string }) {
   );
 }
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'Notes',
   description: 'What I’m using and doing now: AI tools, Bitcoin, church, and current projects.',
-  alternates: {
-    canonical: '/notes',
-  },
-  openGraph: {
-    title: `Notes | ${SITE_NAME}`,
-    description: 'What I’m using and doing now: AI tools, Bitcoin, church, and current projects.',
-    url: '/notes',
-    type: 'website',
-    images: [
-      {
-        url: FIELD_NOTES_OG_IMAGE,
-        width: 1200,
-        height: 630,
-        alt: 'My AI coding stack — devices, T3 Code, coding agents, and remote infrastructure',
-      },
-    ],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: `Notes | ${SITE_NAME}`,
-    description: 'What I’m using and doing now: AI tools, Bitcoin, church, and current projects.',
-    images: [FIELD_NOTES_OG_IMAGE],
-  },
-};
+  path: '/notes',
+  ownCardAlt: 'My AI coding stack — devices, T3 Code, coding agents, and remote infrastructure',
+});
 
 export default function NotesPage() {
   const lastUpdatedLabel = formatPostDate(fieldNotesLastUpdated);

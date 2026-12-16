@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 import PageLayout from '@/components/PageLayout';
-import { siteOpenGraph } from '@/utils/open-graph';
+import { pageMetadata } from '@/utils/open-graph';
 import { cn, formatPostDate } from '@/utils/helpers';
 import { getAllPostsMeta } from '@/utils/posts';
 
@@ -14,18 +14,11 @@ const chipClass = cn(
   surface
 );
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'The Daily Word',
   description: "Archive of weekday scripture reflections from Brandon's Sunday School series.",
-  alternates: {
-    canonical: '/daily-word',
-  },
-  openGraph: siteOpenGraph({
-    title: 'The Daily Word',
-    description: "Archive of weekday scripture reflections from Brandon's Sunday School series.",
-    url: '/daily-word',
-  }),
-};
+  path: '/daily-word',
+});
 
 export default function DailyWordPage() {
   const allPosts = getAllPostsMeta();

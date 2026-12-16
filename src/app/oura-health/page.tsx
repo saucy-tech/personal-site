@@ -3,14 +3,13 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 import PageLayout from '@/components/PageLayout';
+import { pageMetadata } from '@/utils/open-graph';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'Sunday Health Review',
   description: 'Information about Brandon Sauceda’s private Oura health-data integration.',
-  alternates: {
-    canonical: '/oura-health',
-  },
-};
+  path: '/oura-health',
+});
 
 export default function OuraHealthPage() {
   return (
