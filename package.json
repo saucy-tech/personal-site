@@ -29,7 +29,7 @@
     "build:worker": "pnpm gen:posts && opennextjs-cloudflare build && node scripts/cf-slim-og.mjs",
     "deploy": "pnpm run build:worker && opennextjs-cloudflare deploy -- --keep-vars",
     "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
-    "test:worker": "pnpm build:worker && node scripts/smoke-worker.mjs"
+    "test:worker": "pnpm --node-options=\"--require ./scripts/windows-symlinks.cjs\" build:worker && node scripts/smoke-worker.mjs"
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx}": [
