@@ -8,7 +8,7 @@ import {
   SparklesIcon,
 } from '@heroicons/react/24/outline';
 import Link from 'next/link';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { startTransition, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 
 import { cn, formatPostDate } from '@/utils/helpers';
@@ -21,18 +21,35 @@ import {
 
 type CategoryFilter = 'all' | PostCategory;
 
-/** Uses the shared `--surface` token when defined, else a light/dark-safe foreground tint. */
-const surface = 'bg-[var(--surface,color-mix(in_srgb,var(--foreground)_4%,transparent))]';
+const FILTER_BASE = 'a11y-focus-ring rounded-full border transition';
+const FILTER_ACTIVE = 'border-(--accent) bg-(--accent-transparent) text-(--text-primary)';
+const FILTER_INACTIVE =
+  'border-(--surface-border) bg-(--surface) text-(--text-secondary) hover:border-(--accent-border) hover:text-(--text-primary)';
 
-const inactivePillClass = cn(
-  'border-(--surface-border) text-(--text-secondary) hover:border-(--accent-border) hover:text-(--text-primary)',
-  surface
-);
+const chipClass =
+  'rounded-full border border-(--surface-border) bg-(--surface) px-3 py-1 text-xs text-(--text-secondary)';
 
-const chipClass = cn(
-  'rounded-full border border-(--surface-border) px-3 py-1 text-xs text-(--text-secondary)',
-  surface
-);
+/** How long typing pauses before the search text is written to the URL. */
+const QUERY_URL_DELAY_MS = 250;
+
+/**
+ * Edits filter params in the address bar; null or '' removes one. Next keeps
+ * `useSearchParams` in step with `replaceState`, and unlike `router.replace` it does
+ * not refetch this dynamic page. Reads the live URL so quick edits never use stale params.
+ */
+function replaceParams(changes: Record<string, string | null>) {
+  const params = new URLSearchParams(window.location.search);
+  for (const [key, value] of Object.entries(changes)) {
+    if (value) {
+      params.set(key, value);
+    } else {
+      params.delete(key);
+    }
+  }
+  const search = params.toString();
+  const { pathname, hash } = window.location;
+  window.history.replaceState(null, '', `${pathname}${search ? `?${search}` : ''}${hash}`);
+}
 
 interface BlogArchiveProps {
   posts: PostMeta[];
@@ -41,11 +58,11 @@ interface BlogArchiveProps {
 function CategoryIcon({ category, className }: { category: PostCategory; className?: string }) {
   switch (category) {
     case 'daily-word':
-      return <SparklesIcon className={className} />;
+      return <SparklesIcon aria-hidden="true" className={className} />;
     case 'biblical-reflection':
-      return <BookOpenIcon className={className} />;
+      return <BookOpenIcon aria-hidden="true" className={className} />;
     case 'essays-ideas':
-      return <LightBulbIcon className={className} />;
+      return <LightBulbIcon aria-hidden="true" className={className} />;
   }
 }
 
@@ -74,34 +91,41 @@ function matchesQuery(post: PostMeta, query: string) {
 }
 
 export default function BlogArchive({ posts }: BlogArchiveProps) {
-  const router = useRouter();
-  const pathname = usePathname();
+  // The URL owns every filter. Only the search box keeps a local draft, so typing
+  // stays instant while its URL write waits for a pause.
   const searchParams = useSearchParams();
-  const [activeCategory, setActiveCategory] = useState<CategoryFilter>('all');
-  const [activeTagSlug, setActiveTagSlug] = useState<string>('all');
-  const [query, setQuery] = useState('');
+  const categoryParam = searchParams.get('category');
+  const activeCategory: CategoryFilter =
+    categoryParam && Object.hasOwn(POST_CATEGORIES, categoryParam)
+      ? (categoryParam as PostCategory)
+      : 'all';
+  const activeTagSlug = searchParams.get('tag') || 'all';
+  const urlQuery = searchParams.get('q') ?? '';
+  const [query, setQuery] = useState(urlQuery);
   const deferredQuery = useDeferredValue(query.trim().toLowerCase());
-  const hydratedFromUrl = useRef(false);
+  // The `q` this component last read from or wrote to the URL. Anything else in the
+  // URL came from outside (back button, nav link) and replaces the draft.
+  const syncedQuery = useRef(urlQuery);
 
   useEffect(() => {
-    const q = searchParams.get('q') ?? '';
-    const cat = searchParams.get('category');
-    const tag = searchParams.get('tag');
-    startTransition(() => {
-      setQuery(q);
-      if (cat && cat in POST_CATEGORIES) {
-        setActiveCategory(cat as PostCategory);
-      } else {
-        setActiveCategory('all');
-      }
-      if (tag) {
-        setActiveTagSlug(tag);
-      } else {
-        setActiveTagSlug('all');
-      }
-    });
-    hydratedFromUrl.current = true;
-  }, [searchParams]);
+    if (urlQuery !== syncedQuery.current) {
+      syncedQuery.current = urlQuery;
+      startTransition(() => setQuery(urlQuery));
+    }
+  }, [urlQuery]);
+
+  function commitQuery(value: string) {
+    const next = value.trim();
+    if (next !== syncedQuery.current) {
+      syncedQuery.current = next;
+      replaceParams({ q: next });
+    }
+  }
+
+  useEffect(() => {
+    const timer = setTimeout(() => commitQuery(query), QUERY_URL_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [query]);
 
   const categoryScopedPosts =
     activeCategory === 'all' ? posts : posts.filter((post) => post.category === activeCategory);
@@ -129,63 +153,42 @@ export default function BlogArchive({ posts }: BlogArchiveProps) {
     return matchesTag && matchesQuery(post, deferredQuery);
   });
 
-  useEffect(() => {
-    if (!hydratedFromUrl.current) {
-      return;
-    }
-    const nextParams = new URLSearchParams();
-    if (activeCategory !== 'all') {
-      nextParams.set('category', activeCategory);
-    }
-    if (activeTagSlug !== 'all') {
-      nextParams.set('tag', activeTagSlug);
-    }
-    if (query.trim()) {
-      nextParams.set('q', query.trim());
-    }
-    const nextQs = nextParams.toString();
-    const currentQs = searchParams.toString();
-    if (nextQs === currentQs) {
-      return;
-    }
-    router.replace(nextQs ? `${pathname}?${nextQs}` : pathname, { scroll: false });
-  }, [activeCategory, activeTagSlug, query, pathname, router, searchParams]);
-
   return (
     <div className="space-y-6">
-      <div className={cn('rounded-3xl border border-(--accent-border) p-4 sm:p-6', surface)}>
+      <div className="rounded-md border border-(--surface-border) bg-(--surface) p-4 sm:p-6">
         <div className="flex flex-col gap-4">
           <div className="flex items-center gap-2 text-sm text-(--text-secondary)">
-            <FunnelIcon className="h-4 w-4 text-(--accent)" />
+            <FunnelIcon aria-hidden="true" className="h-4 w-4 text-(--accent)" />
             Browse by type, topic, or scripture passage.
           </div>
 
           <label htmlFor="blog-search" className="relative block">
             <span className="sr-only">Search posts</span>
-            <MagnifyingGlassIcon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-(--text-secondary)" />
+            <MagnifyingGlassIcon
+              aria-hidden="true"
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-(--text-secondary)"
+            />
             <input
               id="blog-search"
               type="search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
+              // Commit before a click lands: a late URL write would cancel that navigation.
+              onBlur={(event) => commitQuery(event.target.value)}
               placeholder="Search titles, excerpts, tags, or series"
-              className="w-full rounded-2xl border border-(--surface-border) bg-(--background) py-3 pl-10 pr-4 text-sm text-(--text-primary) outline-hidden transition focus:border-(--accent) focus:ring-2 focus:ring-[rgb(var(--accent-rgb)/0.22)]"
+              className="a11y-focus-ring w-full rounded-sm border border-(--surface-border) bg-(--background) py-3 pl-10 pr-4 text-sm text-(--text-primary) transition focus:border-(--accent)"
             />
           </label>
 
           <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by category">
             <button
               type="button"
-              onClick={() => {
-                setActiveCategory('all');
-                setActiveTagSlug('all');
-              }}
+              onClick={() => replaceParams({ category: null, tag: null })}
               aria-pressed={activeCategory === 'all'}
               className={cn(
-                'a11y-focus-ring rounded-full border px-4 py-2 text-sm transition',
-                activeCategory === 'all'
-                  ? 'border-(--accent) bg-(--accent-transparent) text-(--text-primary)'
-                  : inactivePillClass
+                FILTER_BASE,
+                'px-4 py-2 text-sm',
+                activeCategory === 'all' ? FILTER_ACTIVE : FILTER_INACTIVE
               )}
             >
               All Posts
@@ -200,16 +203,12 @@ export default function BlogArchive({ posts }: BlogArchiveProps) {
                 <button
                   key={category}
                   type="button"
-                  onClick={() => {
-                    setActiveCategory(categoryKey);
-                    setActiveTagSlug('all');
-                  }}
+                  onClick={() => replaceParams({ category: categoryKey, tag: null })}
                   aria-pressed={isActive}
                   className={cn(
-                    'a11y-focus-ring inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm transition',
-                    isActive
-                      ? 'border-(--accent) bg-(--accent-transparent) text-(--text-primary)'
-                      : inactivePillClass
+                    FILTER_BASE,
+                    'inline-flex items-center gap-2 px-4 py-2 text-sm',
+                    isActive ? FILTER_ACTIVE : FILTER_INACTIVE
                   )}
                 >
                   <CategoryIcon category={categoryKey} className="h-4 w-4" />
@@ -224,13 +223,12 @@ export default function BlogArchive({ posts }: BlogArchiveProps) {
             <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by topic">
               <button
                 type="button"
-                onClick={() => setActiveTagSlug('all')}
+                onClick={() => replaceParams({ tag: null })}
                 aria-pressed={activeTagSlug === 'all'}
                 className={cn(
-                  'a11y-focus-ring rounded-full border px-3 py-1.5 text-xs uppercase tracking-[0.18em] transition',
-                  activeTagSlug === 'all'
-                    ? 'border-(--accent) bg-(--accent-transparent) text-(--text-primary)'
-                    : inactivePillClass
+                  FILTER_BASE,
+                  'px-3 py-1.5 text-xs uppercase tracking-wider',
+                  activeTagSlug === 'all' ? FILTER_ACTIVE : FILTER_INACTIVE
                 )}
               >
                 All Topics
@@ -240,13 +238,12 @@ export default function BlogArchive({ posts }: BlogArchiveProps) {
                 <button
                   key={slug}
                   type="button"
-                  onClick={() => setActiveTagSlug(slug)}
+                  onClick={() => replaceParams({ tag: slug })}
                   aria-pressed={activeTagSlug === slug}
                   className={cn(
-                    'a11y-focus-ring rounded-full border px-3 py-1.5 text-xs uppercase tracking-[0.18em] transition',
-                    activeTagSlug === slug
-                      ? 'border-(--accent) bg-(--accent-transparent) text-(--text-primary)'
-                      : inactivePillClass
+                    FILTER_BASE,
+                    'px-3 py-1.5 text-xs uppercase tracking-wider',
+                    activeTagSlug === slug ? FILTER_ACTIVE : FILTER_INACTIVE
                   )}
                 >
                   {label}
@@ -258,7 +255,7 @@ export default function BlogArchive({ posts }: BlogArchiveProps) {
       </div>
 
       <div className="flex items-center justify-between gap-4 text-sm text-(--text-secondary)">
-        <p>
+        <p aria-live="polite" aria-atomic="true">
           Showing <span className="text-(--text-primary)">{filteredPosts.length}</span> of{' '}
           <span className="text-(--text-primary)">{posts.length}</span> posts
         </p>
@@ -266,10 +263,9 @@ export default function BlogArchive({ posts }: BlogArchiveProps) {
           <button
             type="button"
             onClick={() => {
-              setActiveCategory('all');
-              setActiveTagSlug('all');
+              syncedQuery.current = '';
               setQuery('');
-              router.replace(pathname, { scroll: false });
+              replaceParams({ category: null, tag: null, q: null });
             }}
             className="a11y-focus-ring rounded-xs text-(--accent) transition hover:text-(--text-primary)"
           >
@@ -281,23 +277,26 @@ export default function BlogArchive({ posts }: BlogArchiveProps) {
       {filteredPosts.length > 0 ? (
         <div className="grid gap-4 md:grid-cols-2">
           {filteredPosts.map((post) => (
-            <Link
+            // The title link stretches over the card (after:inset-0), so the whole card is
+            // clickable while its accessible name stays the post title.
+            <article
               key={post.slug}
-              href={`/blog/${post.slug}`}
-              className={cn(
-                'a11y-focus-ring group flex h-full flex-col rounded-3xl border border-(--accent-border) p-5 transition hover:border-(--accent) hover:bg-(--accent-transparent) hover:shadow-[0_20px_40px_rgba(0,0,0,0.2)]',
-                surface
-              )}
+              className="group relative flex h-full flex-col rounded-md border border-(--surface-border) bg-(--surface) p-5 transition-colors hover:border-(--accent-border) focus-within:border-(--accent-border)"
             >
-              <div className="flex flex-wrap items-center gap-2 text-xs uppercase tracking-[0.18em] text-(--accent)">
-                <CategoryIcon category={post.category} className="h-4 w-4" />
+              <div className="flex flex-wrap items-center gap-2 text-xs uppercase tracking-wider text-(--text-secondary)">
+                <CategoryIcon category={post.category} className="h-4 w-4 text-(--accent)" />
                 <span>{post.categoryLabel}</span>
-                <span className="text-(--text-secondary)">•</span>
-                <span className="text-(--text-secondary)">{formatPostDate(post.date)}</span>
+                <span aria-hidden="true">•</span>
+                <time dateTime={post.date}>{formatPostDate(post.date)}</time>
               </div>
 
-              <h3 className="mt-4 text-xl font-semibold leading-tight text-(--text-primary) transition group-hover:text-(--accent)">
-                {post.title}
+              <h3 className="mt-4 text-xl font-semibold leading-tight">
+                <Link
+                  href={`/blog/${post.slug}`}
+                  className="a11y-focus-ring rounded-xs text-(--text-primary) transition-colors after:absolute after:inset-0 after:content-[''] group-hover:text-(--accent)"
+                >
+                  {post.title}
+                </Link>
               </h3>
 
               <p className="mt-3 text-sm leading-relaxed text-(--text-secondary)">{post.excerpt}</p>
@@ -311,19 +310,15 @@ export default function BlogArchive({ posts }: BlogArchiveProps) {
                 ))}
               </div>
 
-              <div className="mt-auto pt-5 text-sm font-medium text-(--accent) transition group-hover:text-(--text-primary)">
+              {/* Visual cue only: the stretched title link already covers this. */}
+              <p aria-hidden="true" className="mt-auto pt-5 text-sm font-medium text-(--accent)">
                 Read article →
-              </div>
-            </Link>
+              </p>
+            </article>
           ))}
         </div>
       ) : (
-        <div
-          className={cn(
-            'rounded-3xl border border-dashed border-(--accent-border) p-8 text-center',
-            surface
-          )}
-        >
+        <div className="rounded-md border border-dashed border-(--surface-border) bg-(--surface) p-8 text-center">
           <p className="text-lg font-medium text-(--text-primary)">No posts match that filter.</p>
           <p className="mt-2 text-sm text-(--text-secondary)">
             Try a broader category, clear the topic filter, or search a different keyword.
