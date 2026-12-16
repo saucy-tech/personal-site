@@ -1,7 +1,18 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 
 import { fieldNotesSections } from './field-notes';
+
+const publicDir = path.join(process.cwd(), 'public');
+
+/** Every icon `/notes` renders, resolved the way `ToolFavicon` in the page does. */
+const referencedIcons = fieldNotesSections
+  .flatMap((entry) => entry.items)
+  .flatMap((item) => {
+    if (!item.homepage || item.marks) return [];
+    const hostname = new URL(item.homepage).hostname.replace(/^www\./, '');
+    return [item.icon ?? `/icons/tools/${hostname}.png`];
+  });
 
 const section = (id: string) => fieldNotesSections.find((entry) => entry.id === id)!;
 
@@ -108,11 +119,14 @@ describe('current notes stack', () => {
   });
 
   it('has a local image for every product icon and homepage favicon', () => {
-    for (const item of fieldNotesSections.flatMap((entry) => entry.items)) {
-      if (!item.homepage || item.marks) continue;
-      const hostname = new URL(item.homepage).hostname.replace(/^www\./, '');
-      const icon = item.icon ?? `/icons/tools/${hostname}.png`;
-      expect(existsSync(path.join(process.cwd(), 'public', icon))).toBe(true);
-    }
+    expect(referencedIcons.filter((icon) => !existsSync(path.join(publicDir, icon)))).toEqual([]);
+  });
+
+  it('has no orphaned files in public/icons/tools', () => {
+    const orphans = readdirSync(path.join(publicDir, 'icons/tools'))
+      .map((name) => `/icons/tools/${name}`)
+      .filter((icon) => !referencedIcons.includes(icon));
+    // Delete the file, or reference it from src/data/field-notes.ts.
+    expect(orphans).toEqual([]);
   });
 });
