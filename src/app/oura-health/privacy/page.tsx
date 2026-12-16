@@ -2,14 +2,13 @@ import EmailLink from '@/components/EmailLink';
 import type { Metadata } from 'next';
 
 import PageLayout from '@/components/PageLayout';
+import { pageMetadata } from '@/utils/open-graph';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'Sunday Health Review Privacy Policy',
   description: 'Privacy policy for Brandon Sauceda’s private Oura health-data integration.',
-  alternates: {
-    canonical: '/oura-health/privacy',
-  },
-};
+  path: '/oura-health/privacy',
+});
 
 export default function OuraHealthPrivacyPage() {
   return (

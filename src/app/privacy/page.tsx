@@ -3,12 +3,13 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 import PageLayout from '@/components/PageLayout';
+import { pageMetadata } from '@/utils/open-graph';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'Privacy',
   description: 'How Saucy.Tech handles email subscriptions, site preferences, and technical data.',
-  alternates: { canonical: '/privacy' },
-};
+  path: '/privacy',
+});
 
 export default function Privacy() {
   return (

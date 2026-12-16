@@ -17,14 +17,13 @@ import {
   talks,
   publications,
 } from '@/data/projects';
-import { SITE_NAME, SOCIAL_PROFILES, absoluteUrl } from '@/utils/constants';
+import { SOCIAL_PROFILES } from '@/utils/constants';
 import { formatPostDate } from '@/utils/helpers';
+import { pageMetadata } from '@/utils/open-graph';
 import { getProfilePageJsonLd } from '@/utils/structured-data';
 
-const PORTFOLIO_OG_IMAGE = absoluteUrl('/portfolio/opengraph-image');
-
 const PORTFOLIO_DESCRIPTION =
-  'Brandon Sauceda, independent software engineer behind The Morning Portion, Train Every Day, The Home Hive, and GIS Plugins. Client work, ten years of public-sector systems, awards, and downloadable résumé.';
+  'Brandon Sauceda, IT Applications and GIS Manager and software engineer behind The Morning Portion, Train Every Day, The Home Hive, and GIS Plugins. Client work, ten years of public-sector systems, awards, and downloadable résumé.';
 
 // The page renders one "updated" date, so take the newest of the sections it draws from.
 // ISO dates compare lexically, so a string comparison is enough.
@@ -34,33 +33,13 @@ const PORTFOLIO_LAST_UPDATED = [
   awardsLastUpdated,
 ].reduce((newest, date) => (date > newest ? date : newest));
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'Portfolio',
   description: PORTFOLIO_DESCRIPTION,
-  alternates: {
-    canonical: '/portfolio',
-  },
-  openGraph: {
-    title: 'Portfolio',
-    description: PORTFOLIO_DESCRIPTION,
-    url: '/portfolio',
-    type: 'profile',
-    images: [
-      {
-        url: PORTFOLIO_OG_IMAGE,
-        width: 1200,
-        height: 630,
-        alt: `${SITE_NAME} - Portfolio`,
-      },
-    ],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Portfolio',
-    description: PORTFOLIO_DESCRIPTION,
-    images: [PORTFOLIO_OG_IMAGE],
-  },
-};
+  path: '/portfolio',
+  type: 'profile',
+  ownCardAlt: `${portfolioAbout.headline}, ${portfolioAbout.title}`,
+});
 
 const GROUP_ORDER: ProjectGroup[] = ['apps', 'tools', 'open-source', 'client-work', 'track-record'];
 

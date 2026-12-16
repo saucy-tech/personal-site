@@ -1,71 +1,77 @@
 import { MetadataRoute } from 'next';
 
+import { aboutLastUpdated } from '@/data/about';
+import { awardsLastUpdated } from '@/data/awards';
+import { fieldNotesLastUpdated } from '@/data/field-notes';
+import { portfolioAboutLastUpdated } from '@/data/portfolio-about';
+import { projectsLastUpdated } from '@/data/projects';
 import { resumeLastUpdated } from '@/data/resume';
 import { absoluteUrl } from '@/utils/constants';
 import { getAllPostsMeta } from '@/utils/posts';
 
+// Pages whose copy lives in the page file have no data-file date to read.
+// Bump these when the page content changes.
+const PRIVACY_LAST_UPDATED = '2026-09-22';
+const SUPPORT_LAST_UPDATED = '2026-11-27';
+const BITCOIN_LAST_UPDATED = '2026-11-27';
+
+/** Newest of several ISO dates, which compare correctly as strings. */
+function newest(...dates: string[]): string | undefined {
+  return dates.sort().at(-1);
+}
+
 export default function sitemap(): MetadataRoute.Sitemap {
-  const posts = getAllPostsMeta().map((post) => ({
+  const allPosts = getAllPostsMeta();
+  const posts = allPosts.map((post) => ({
     url: absoluteUrl(`/blog/${post.slug}`),
     lastModified: post.date,
     changeFrequency: 'monthly' as const,
     priority: 0.7,
   }));
 
+  // `/links` is noindex, so it stays out.
   return [
     {
-      url: absoluteUrl('/privacy'),
-      lastModified: '2026-09-22',
-      changeFrequency: 'yearly',
-      priority: 0.3,
-    },
-    {
       url: absoluteUrl('/'),
-      lastModified: new Date(),
+      lastModified: newest(projectsLastUpdated, fieldNotesLastUpdated),
       changeFrequency: 'weekly',
       priority: 1,
     },
     {
-      url: absoluteUrl('/support'),
-      lastModified: new Date(),
+      url: absoluteUrl('/daily-word'),
+      lastModified: allPosts.find((post) => post.category === 'daily-word')?.date,
+      changeFrequency: 'yearly',
+      priority: 0.6,
+    },
+    {
+      url: absoluteUrl('/about'),
+      lastModified: aboutLastUpdated,
       changeFrequency: 'monthly',
       priority: 0.8,
     },
     {
       url: absoluteUrl('/blog'),
-      lastModified: new Date(),
+      lastModified: allPosts[0]?.date,
       changeFrequency: 'monthly',
       priority: 0.8,
     },
     {
-      url: absoluteUrl('/daily-word'),
-      lastModified: new Date(),
-      changeFrequency: 'weekly',
-      priority: 0.9,
-    },
-    {
-      url: absoluteUrl('/notes'),
-      lastModified: new Date(),
-      changeFrequency: 'weekly',
-      priority: 0.65,
-    },
-    {
-      url: absoluteUrl('/links'),
-      lastModified: new Date(),
+      url: absoluteUrl('/support'),
+      lastModified: SUPPORT_LAST_UPDATED,
       changeFrequency: 'monthly',
-      priority: 0.5,
+      priority: 0.8,
     },
     {
       url: absoluteUrl('/portfolio'),
-      lastModified: new Date(),
+      lastModified: newest(portfolioAboutLastUpdated, projectsLastUpdated, awardsLastUpdated),
       changeFrequency: 'monthly',
       priority: 0.7,
     },
     {
-      url: absoluteUrl('/about'),
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 0.8,
+      url: absoluteUrl('/notes'),
+      lastModified: fieldNotesLastUpdated,
+      changeFrequency: 'weekly',
+      priority: 0.65,
     },
     {
       url: absoluteUrl('/resume'),
@@ -75,15 +81,15 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: absoluteUrl('/bitcoin'),
-      lastModified: new Date(),
+      lastModified: BITCOIN_LAST_UPDATED,
       changeFrequency: 'monthly',
       priority: 0.55,
     },
     {
-      url: absoluteUrl('/rss.xml'),
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 0.5,
+      url: absoluteUrl('/privacy'),
+      lastModified: PRIVACY_LAST_UPDATED,
+      changeFrequency: 'yearly',
+      priority: 0.3,
     },
     ...posts,
   ];

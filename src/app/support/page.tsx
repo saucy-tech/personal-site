@@ -1,32 +1,17 @@
 import EmailLink from '@/components/EmailLink';
 import PageLayout from '@/components/PageLayout';
 import { Metadata } from 'next';
-import { SITE_NAME } from '@/utils/constants';
+import { pageMetadata } from '@/utils/open-graph';
 import ClientTipJar from '@/components/ClientTipJar';
 import Section from '@/components/Section';
 import { validators } from '@/utils/security';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'Support Me',
   description: "Support Brandon's writing, projects, and long-term vision for his family.",
-  alternates: {
-    canonical: '/support',
-  },
-  openGraph: {
-    title: 'Support Me',
-    description: "Contribute to Brandon's work, family savings, or send Bitcoin.",
-    url: '/support',
-    type: 'website',
-    images: [
-      {
-        url: '/headshot.jpeg',
-        width: 1024,
-        height: 1024,
-        alt: `${SITE_NAME} - Support Me`,
-      },
-    ],
-  },
-};
+  path: '/support',
+  ownCardAlt: "Support Brandon Sauceda's writing and projects",
+});
 
 interface SupportPageProps {
   searchParams: Promise<{ memo?: string }>;

@@ -5,15 +5,17 @@ import type { Metadata } from 'next';
 import PageLayout from '@/components/PageLayout';
 import { resume, resumeLastUpdated } from '@/data/resume';
 import { formatPostDate } from '@/utils/helpers';
+import { pageMetadata } from '@/utils/open-graph';
 
 const RESUME_DESCRIPTION =
   'Brandon Sauceda’s résumé: IT Applications and GIS Manager at the Georgia Department of Agriculture and independent software engineer behind Saucy Tech. Experience, products, awards, and skills, with a PDF download.';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'Résumé',
   description: RESUME_DESCRIPTION,
-  alternates: { canonical: '/resume' },
-};
+  path: '/resume',
+  type: 'profile',
+});
 
 const linkClass = 'a11y-focus-ring text-(--accent) underline underline-offset-4';
 

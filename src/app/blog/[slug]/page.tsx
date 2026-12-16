@@ -18,6 +18,7 @@ import {
   getSeriesChronoNeighbors,
 } from '@/utils/posts';
 import { AUTHOR_NAME, absoluteUrl } from '@/utils/constants';
+import { siteOpenGraph, siteTwitter } from '@/utils/open-graph';
 import { getPostJsonLd } from '@/utils/structured-data';
 
 /** Uses the shared `--surface` token when defined, else a light/dark-safe foreground tint. */
@@ -41,7 +42,12 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     notFound();
   }
 
-  return metadata;
+  // getPostOgMeta sets only the post-specific fields; add the site-wide ones.
+  return {
+    ...metadata,
+    openGraph: siteOpenGraph(metadata.openGraph ?? {}),
+    twitter: siteTwitter(metadata.twitter ?? {}),
+  };
 }
 
 interface PostPageProps {

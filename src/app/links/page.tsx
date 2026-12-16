@@ -9,21 +9,15 @@ import { Metadata } from 'next';
 
 import LinkCard from '@/components/LinkCard';
 import PageLayout from '@/components/PageLayout';
-import { siteOpenGraph } from '@/utils/open-graph';
-import { SITE_NAME } from '@/utils/constants';
+import { pageMetadata } from '@/utils/open-graph';
 
 export const metadata: Metadata = {
-  title: `Bitcoin Links | ${SITE_NAME}`,
-  description: 'Favorite Bitcoin trackers, calculators, and dashboards.',
-  robots: { index: false, follow: false },
-  alternates: {
-    canonical: '/links',
-  },
-  openGraph: siteOpenGraph({
+  ...pageMetadata({
     title: 'Bitcoin Links',
     description: 'Favorite Bitcoin trackers, calculators, and dashboards.',
-    url: '/links',
+    path: '/links',
   }),
+  robots: { index: false, follow: false },
 };
 
 const links = [

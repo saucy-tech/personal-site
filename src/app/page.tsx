@@ -12,16 +12,13 @@ import SocialBar from '@/components/SocialBar';
 import { SocialIcon } from '@/components/SocialIcons';
 import { AUTHOR_NAME, SOCIAL_PROFILES } from '@/utils/constants';
 import { formatPostDate } from '@/utils/helpers';
-import { siteOpenGraph } from '@/utils/open-graph';
+import { pageMetadata } from '@/utils/open-graph';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   description:
-    'Brandon Sauceda is a software engineer, independent builder, and creator of The Morning Portion.',
-  alternates: {
-    canonical: '/',
-  },
-  openGraph: siteOpenGraph({ url: '/' }),
-};
+    'Brandon Sauceda is an IT Applications and GIS Manager, software engineer, and creator of The Morning Portion.',
+  path: '/',
+});
 
 // Neutral raised surface. `--surface` comes from the shared palette once it lands;
 // until then the fallback tints the page background toward the foreground color.

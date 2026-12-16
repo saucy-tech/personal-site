@@ -4,32 +4,16 @@ import { Metadata } from 'next';
 import LinkCard from '@/components/LinkCard';
 import PageLayout from '@/components/PageLayout';
 import { about, aboutLastUpdated } from '@/data/about';
-import { SITE_NAME } from '@/utils/constants';
 import { formatPostDate } from '@/utils/helpers';
+import { pageMetadata } from '@/utils/open-graph';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'About',
   description:
-    'Brandon Sauceda is an independent developer building his own software products, plus a few client projects a year.',
-  alternates: {
-    canonical: '/about',
-  },
-  openGraph: {
-    title: 'About',
-    description:
-      'Brandon Sauceda is an independent developer building his own software products, plus a few client projects a year.',
-    url: '/about',
-    type: 'profile',
-    images: [
-      {
-        url: '/headshot.jpeg',
-        width: 1024,
-        height: 1024,
-        alt: `${SITE_NAME} - About`,
-      },
-    ],
-  },
-};
+    'Brandon Sauceda is an IT Applications and GIS Manager and software engineer in Georgia building his own software products, plus a few client projects a year.',
+  path: '/about',
+  type: 'profile',
+});
 
 export default function About() {
   return (

@@ -4,7 +4,7 @@ import { Suspense } from 'react';
 
 import BlogArchive from '@/components/BlogArchive';
 import PageLayout from '@/components/PageLayout';
-import { siteOpenGraph } from '@/utils/open-graph';
+import { pageMetadata } from '@/utils/open-graph';
 import Section from '@/components/Section';
 import SubscribeForm from '@/components/SubscribeForm';
 import { cn, formatPostDate } from '@/utils/helpers';
@@ -19,14 +19,11 @@ const chipClass = cn(
   surface
 );
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'Articles & Reflections',
   description: 'Essays, field notes, and biblical reflections.',
-  alternates: {
-    canonical: '/blog',
-  },
-  openGraph: siteOpenGraph({ url: '/blog' }),
-};
+  path: '/blog',
+});
 
 export default function BlogIndex() {
   const posts = getAllPostsMeta();
