@@ -21,10 +21,13 @@ import {
 
 type CategoryFilter = 'all' | PostCategory;
 
-const FILTER_BASE = 'a11y-focus-ring rounded-full border transition';
+const FILTER_BASE = 'group a11y-focus-ring rounded-full border transition';
 const FILTER_ACTIVE = 'border-(--accent) bg-(--accent-transparent) text-(--text-primary)';
 const FILTER_INACTIVE =
   'border-(--surface-border) bg-(--surface) text-(--text-secondary) hover:border-(--accent-border) hover:text-(--text-primary)';
+// Accent text fails 4.5:1 on the active chip's accent tint in light mode, so a pressed
+// chip's count switches to the primary text color.
+const COUNT_CLASS = 'text-(--accent) group-aria-pressed:text-(--text-primary)';
 
 const chipClass =
   'rounded-full border border-(--surface-border) bg-(--surface) px-3 py-1 text-xs text-(--text-secondary)';
@@ -192,7 +195,7 @@ export default function BlogArchive({ posts }: BlogArchiveProps) {
               )}
             >
               All Posts
-              <span className="ml-2 text-(--accent)">{posts.length}</span>
+              <span className={cn('ml-2', COUNT_CLASS)}>{posts.length}</span>
             </button>
 
             {Object.entries(POST_CATEGORIES).map(([category, details]) => {
@@ -213,7 +216,7 @@ export default function BlogArchive({ posts }: BlogArchiveProps) {
                 >
                   <CategoryIcon category={categoryKey} className="h-4 w-4" />
                   {details.label}
-                  <span className="text-(--accent)">{getCategoryCount(posts, categoryKey)}</span>
+                  <span className={COUNT_CLASS}>{getCategoryCount(posts, categoryKey)}</span>
                 </button>
               );
             })}
