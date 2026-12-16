@@ -8,7 +8,7 @@ export const SOCIAL_PROFILES = {
 export const LEGAL_ENTITY = 'Saucy Tech LLC';
 export const SITE_DESCRIPTION = 'Love Jesus, Explore Ideas, Create Things, Save in Bitcoin';
 export const SITE_DESCRIPTION_HIRING =
-  'Brandon Sauceda, independent software engineer. He builds and runs The Morning Portion, Train Every Day, The Home Hive, and Health Dashboard, and takes on a few client projects a year.';
+  'Brandon Sauceda, independent software engineer. He builds and runs The Morning Portion, GIS Plugins, Train Every Day, and The Home Hive, and takes on a few client projects a year.';
 
 function normalizeSiteUrl(value: string): string {
   return value.trim().replace(/\/+$/, '');
