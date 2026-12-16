@@ -4,6 +4,7 @@ import NotesSectionIndex from '@/components/NotesSectionIndex';
 import PageLayout from '@/components/PageLayout';
 import { PlanMarks } from '@/components/PlanMarks';
 import { fieldNotesLastUpdated, fieldNotesSections } from '@/data/field-notes';
+import { fieldNoteAnchor } from '@/utils/field-note-anchor';
 import { cn, formatPostDate } from '@/utils/helpers';
 import { SITE_NAME } from '@/utils/constants';
 
@@ -93,7 +94,8 @@ export default function NotesPage() {
                 {section.items.map((item) => (
                   <article
                     key={`${section.id}-${item.title}`}
-                    className="border-l-2 border-(--accent-border) py-0.5 pl-4"
+                    id={fieldNoteAnchor(item.title)}
+                    className="scroll-mt-24 border-l-2 border-(--accent-border) py-0.5 pl-4"
                   >
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                       <h3 className="flex items-center gap-2 text-base font-semibold leading-snug text-(--text-primary)">

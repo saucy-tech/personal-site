@@ -5,6 +5,7 @@ import { headers } from 'next/headers';
 
 import NotesSectionIndex from '@/components/NotesSectionIndex';
 import PageLayout from '@/components/PageLayout';
+import PortfolioHashDisclosure from '@/components/PortfolioHashDisclosure';
 import { Award, awards, awardsLastUpdated } from '@/data/awards';
 import { portfolioAbout, portfolioAboutLastUpdated } from '@/data/portfolio-about';
 import {
@@ -189,6 +190,7 @@ export default async function Portfolio() {
         {...(nonce ? { nonce } : {})}
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
+      <PortfolioHashDisclosure />
       {/* Children stretch so the sticky section bar can bleed to the page gutter on mobile. */}
       <section className="flex flex-col gap-12">
         <section className="w-full max-w-3xl text-left space-y-4 mb-4">

@@ -43,4 +43,12 @@ describe('Header', () => {
       screen.getByRole('button', { name: 'Dark mode' })
     );
   });
+
+  it('offers search in the top bar', () => {
+    render(<Header navItems={getSiteNavItems()} />);
+
+    expect(screen.getByRole('banner')).toContainElement(
+      screen.getByRole('button', { name: 'Search' })
+    );
+  });
 });
