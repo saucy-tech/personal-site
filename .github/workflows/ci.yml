@@ -54,3 +54,40 @@ jobs:
         env:
           NEXT_PUBLIC_APP_URL: https://example.com
           WRANGLER_SEND_METRICS: 'false'
+
+  # Browser checks: axe in all four palettes plus keyboard order. Does not block
+  # merges: it starts out red on known contrast and label issues. To make it a
+  # gate once those are fixed, remove continue-on-error.
+  e2e:
+    name: Browser QA (non-blocking)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          run_install: false
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build
+        run: pnpm build
+        env:
+          NEXT_PUBLIC_APP_URL: https://example.com
+
+      # Uses the runner's own Chrome, so there is no browser to download.
+      - name: Browser QA
+        run: pnpm test:e2e
+        env:
+          NEXT_PUBLIC_APP_URL: https://example.com

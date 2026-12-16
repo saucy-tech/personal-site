@@ -13,8 +13,9 @@
     "start": "next start",
     "analyze": "pnpm gen:posts && ANALYZE=true next build",
     "check": "pnpm lint && pnpm exec tsc --noEmit && pnpm typecheck:test && pnpm test",
-    "lint": "eslint src scripts",
+    "lint": "eslint src scripts e2e playwright.config.ts",
     "test": "jest",
+    "test:e2e": "playwright test",
     "test:watch": "jest --watch",
     "prepare": "husky",
     "broadcast": "ts-node --project tsconfig.scripts.json scripts/auto-broadcast.ts",
@@ -92,7 +93,9 @@
     }
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@next/bundle-analyzer": "~16.4.6",
+    "@playwright/test": "^1.66.0",
     "@tailwindcss/postcss": "^4.3.5",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
