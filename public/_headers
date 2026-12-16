@@ -1,3 +1,15 @@
+# Applied by Workers Static Assets to files it serves directly. Responses from
+# the Worker never get these; src/middleware.ts sets their headers.
+#
+# A request collects the headers of every rule it matches, and a header set twice
+# is joined with a comma. Keep the Cache-Control rules from overlapping.
+
+# The middleware matcher skips static files, so match its values
+# (src/utils/security.ts) here.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+
 /_next/static/*
   Cache-Control: public,max-age=31536000,immutable
 
@@ -14,6 +26,14 @@
 /apple-touch-icon.png
   Cache-Control: public,max-age=86400
 /bitcoin-journey.png
+  Cache-Control: public,max-age=86400
+/bitcoin-journey.jpg
+  Cache-Control: public,max-age=86400
+/manifest.json
+  Cache-Control: public,max-age=86400
+/Brandon_Sauceda_Resume.pdf
+  Cache-Control: public,max-age=86400
+/audio/*
   Cache-Control: public,max-age=86400
 /icons/*
   Cache-Control: public,max-age=86400
