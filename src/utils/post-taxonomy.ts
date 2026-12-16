@@ -90,11 +90,11 @@ function uniqueStrings(values: string[]): string[] {
   });
 }
 
-export function getPostCategoryDetails(category: PostCategory) {
+function getPostCategoryDetails(category: PostCategory) {
   return POST_CATEGORIES[category];
 }
 
-export function normalizePostCategory(value: unknown): PostCategory {
+function normalizePostCategory(value: unknown): PostCategory {
   const normalized = normalizeText(value)?.toLowerCase();
   if (!normalized) {
     return 'essays-ideas';
@@ -112,7 +112,7 @@ export function slugifyTag(tag: string): string {
     .replace(/^-+|-+$/g, '');
 }
 
-export function normalizePostTags(value: unknown): string[] {
+function normalizePostTags(value: unknown): string[] {
   if (Array.isArray(value)) {
     return uniqueStrings(
       value.map((tag) => normalizeText(tag)).filter((tag): tag is string => Boolean(tag))
@@ -132,11 +132,11 @@ export function normalizePostTags(value: unknown): string[] {
   );
 }
 
-export function normalizePostSeries(value: unknown): string | undefined {
+function normalizePostSeries(value: unknown): string | undefined {
   return normalizeText(value);
 }
 
-export function normalizeCardTitle(data: Record<string, unknown>): string | undefined {
+function normalizeCardTitle(data: Record<string, unknown>): string | undefined {
   return normalizeText(data.shortTitle) ?? normalizeText(data.cardTitle);
 }
 

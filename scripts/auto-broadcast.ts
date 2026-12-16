@@ -1,13 +1,12 @@
 #!/usr/bin/env ts-node
 /*
  Script: auto-broadcast.ts
- Description: Create a DRAFT ConvertKit broadcast for the latest dated blog post.
-              This is a manual fallback; the GitHub Action workflow remains the
-              primary production path for devotion broadcasts.
+ Description: Create a DRAFT Kit broadcast for the latest dated blog post.
+              Run by hand with `pnpm broadcast`. This is a manual fallback; the
+              `the-morning-portion` repo sends the production broadcasts.
 
  Env vars required (never exposed client-side):
-   CK_SECRET_KEY   – your ConvertKit secret API key (v4)
-   CK_PUBLISHER_ID – numeric publisher id (account settings)
+   CONVERTKIT_API_KEY  – Kit v4 API key, the same one /api/subscribe uses
    NEXT_PUBLIC_APP_URL – site base URL
 */
 import fs from 'fs';
@@ -116,13 +115,35 @@ export function loadLatestPost(postsDir: string): BroadcastPost {
   return posts[0]!;
 }
 
+/** Saves a draft in Kit. `send_at: null` is what keeps it from being sent. */
+export async function createDraftBroadcast(
+  apiKey: string,
+  broadcast: { subject: string; previewText: string; content: string }
+): Promise<void> {
+  const res = await fetch('https://api.kit.com/v4/broadcasts', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Kit-Api-Key': apiKey },
+    body: JSON.stringify({
+      subject: broadcast.subject,
+      preview_text: broadcast.previewText,
+      content: broadcast.content,
+      public: false,
+      send_at: null,
+    }),
+    signal: AbortSignal.timeout(30_000),
+  });
+
+  if (!res.ok) {
+    throw new Error(`Kit error ${res.status}: ${await res.text()}`);
+  }
+}
+
 async function main() {
-  const secret = process.env.CK_SECRET_KEY;
-  const publisher = process.env.CK_PUBLISHER_ID;
+  const apiKey = process.env.CONVERTKIT_API_KEY;
   const baseUrl = process.env.NEXT_PUBLIC_APP_URL;
-  if (!secret || !publisher || !baseUrl) {
+  if (!apiKey || !baseUrl) {
     throw new Error(
-      'Missing required env vars: CK_SECRET_KEY, CK_PUBLISHER_ID, and NEXT_PUBLIC_APP_URL must all be set'
+      'Missing required env vars: CONVERTKIT_API_KEY and NEXT_PUBLIC_APP_URL must both be set'
     );
   }
 
@@ -143,29 +164,13 @@ async function main() {
     '</div>',
   ].join('');
 
-  const body = {
-    broadcast: {
-      subject: title,
-      content: htmlContent,
-      confirmation_email: false,
-    },
-  };
+  await createDraftBroadcast(apiKey, {
+    subject: title,
+    previewText: excerpt,
+    content: htmlContent,
+  });
 
-  const res = await fetch(
-    `https://api.convertkit.com/v4/publishers/${publisher}/broadcasts?api_secret=${secret}`,
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-      signal: AbortSignal.timeout(30_000),
-    }
-  );
-
-  if (!res.ok) {
-    throw new Error(`ConvertKit error ${res.status}: ${await res.text()}`);
-  }
-
-  console.log(`Draft broadcast created for ${slug}. Review and send from ConvertKit UI.`);
+  console.log(`Draft broadcast created for ${slug}. Review and send it from Kit.`);
 }
 
 if (require.main === module) {

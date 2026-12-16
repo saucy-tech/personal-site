@@ -22,9 +22,14 @@ updates:
         update-types: [version-update:semver-major]
       - dependency-name: tailwind-merge
         update-types: [version-update:semver-major]
-      - dependency-name: framer-motion
-        update-types: [version-update:semver-major]
       - dependency-name: "@getalby/sdk"
         update-types: [version-update:semver-major]
       - dependency-name: eslint-config-next
         update-types: [version-update:semver-major]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    labels:
+      - dependencies

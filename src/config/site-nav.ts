@@ -7,7 +7,7 @@ export type SiteNavItem = {
 };
 
 /** Secondary destinations, kept out of the primary header. */
-export const FOOTER_EXTRA_NAV: SiteNavItem[] = [
+const FOOTER_EXTRA_NAV: SiteNavItem[] = [
   { href: '/bitcoin', label: 'Bitcoin', match: 'exact' },
   { href: '/links', label: 'Links', match: 'exact' },
   { href: '/about#work-with-me', label: 'Client work', match: 'exact' },
