@@ -5,7 +5,10 @@
         "http://127.0.0.1:3000/",
         "http://127.0.0.1:3000/portfolio",
         "http://127.0.0.1:3000/notes",
-        "http://127.0.0.1:3000/blog/2026-03-04-for-god-so-loved"
+        "http://127.0.0.1:3000/blog/2026-03-04-for-god-so-loved",
+        "http://127.0.0.1:3000/support",
+        "http://127.0.0.1:3000/resume",
+        "http://127.0.0.1:3000/bitcoin"
       ],
       "numberOfRuns": 3
     },

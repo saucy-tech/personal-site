@@ -12,9 +12,10 @@
     "build": "pnpm gen:posts && next build",
     "start": "next start",
     "analyze": "pnpm gen:posts && ANALYZE=true next build",
-    "check": "pnpm lint && pnpm exec tsc --noEmit && pnpm test",
-    "lint": "eslint src scripts",
+    "check": "pnpm lint && pnpm exec tsc --noEmit && pnpm typecheck:test && pnpm test",
+    "lint": "eslint src scripts e2e playwright.config.ts",
     "test": "jest",
+    "test:e2e": "playwright test",
     "test:watch": "jest --watch",
     "prepare": "husky",
     "broadcast": "ts-node --project tsconfig.scripts.json scripts/auto-broadcast.ts",
@@ -23,12 +24,13 @@
     "content:check-images": "ts-node --project tsconfig.scripts.json scripts/check-image-hygiene.ts",
     "images:generate": "node scripts/generate-image-variants.mjs",
     "security:drift": "ts-node -r tsconfig-paths/register --project tsconfig.scripts.json scripts/check-security-drift.ts",
-    "quality:gate": "pnpm lint && pnpm test && pnpm content:validate && pnpm content:check-links && pnpm content:check-images && pnpm security:drift",
+    "typecheck:test": "tsc --noEmit -p tsconfig.test.json",
+    "quality:gate": "pnpm lint && pnpm typecheck:test && pnpm test && pnpm content:validate && pnpm content:check-links && pnpm content:check-images && pnpm security:drift",
     "preview": "pnpm gen:posts && opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "build:worker": "pnpm gen:posts && opennextjs-cloudflare build && node scripts/cf-slim-og.mjs",
     "deploy": "pnpm run build:worker && opennextjs-cloudflare deploy -- --keep-vars",
     "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
-    "test:worker": "pnpm build:worker && node scripts/smoke-worker.mjs"
+    "test:worker": "pnpm --node-options=\"--require ./scripts/windows-symlinks.cjs\" build:worker && node scripts/smoke-worker.mjs"
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx}": [
@@ -91,7 +93,9 @@
     }
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@next/bundle-analyzer": "~16.4.6",
+    "@playwright/test": "^1.66.0",
     "@tailwindcss/postcss": "^4.3.5",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",

@@ -1,7 +1,7 @@
 // Exercise the built Cloudflare Worker, not `next start`: adapter startup
 // failures (such as a missing preview-props manifest) only happen at runtime.
 import assert from 'node:assert/strict';
-import { execFileSync, spawn } from 'node:child_process';
+import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { setTimeout as delay } from 'node:timers/promises';
 
 const base = 'http://127.0.0.1:8787';
@@ -10,18 +10,24 @@ const base = 'http://127.0.0.1:8787';
 const siteUrl = (process.env.SITE_URL || process.env.NEXT_PUBLIC_APP_URL || 'https://saucy.tech')
   .trim()
   .replace(/\/+$/, '');
+// Run the CLIs through Node: Windows cannot spawn pnpm's .cmd shim without a shell.
+const openNextCli = 'node_modules/@opennextjs/cloudflare/dist/cli/index.js';
+const wranglerCli = 'node_modules/wrangler/bin/wrangler.js';
+const isWindows = process.platform === 'win32';
 const env = { ...process.env, WRANGLER_SEND_METRICS: 'false' };
 // Match OpenNext preview/upload preparation before exercising the slimmed OG bundle.
-execFileSync('pnpm', ['exec', 'opennextjs-cloudflare', 'populateCache', 'local'], {
+execFileSync(process.execPath, [openNextCli, 'populateCache', 'local'], {
   stdio: 'inherit',
   env,
 });
 const child = spawn(
-  'pnpm',
-  ['exec', 'wrangler', 'dev', '--local', '--ip', '127.0.0.1', '--port', '8787'],
+  process.execPath,
+  [wranglerCli, 'dev', '--local', '--ip', '127.0.0.1', '--port', '8787'],
   {
     stdio: 'inherit',
-    detached: true,
+    // Makes the child a process-group leader so teardown can signal the whole
+    // group. Windows has no groups (it would open a console); see stopWorker.
+    detached: !isWindows,
     env,
   }
 );
@@ -29,6 +35,24 @@ let startupError;
 child.on('error', (error) => {
   startupError = error;
 });
+
+// Stop Wrangler and the workerd processes it started.
+function stopWorker() {
+  if (!child.pid) return;
+  if (isWindows) {
+    const killed = spawnSync('taskkill', ['/pid', String(child.pid), '/T', '/F']);
+    // 128: the process has already exited.
+    if (killed.error || ![0, 128].includes(killed.status)) {
+      throw killed.error ?? new Error(`taskkill failed: ${killed.stderr}`);
+    }
+    return;
+  }
+  try {
+    process.kill(-child.pid, 'SIGTERM');
+  } catch (error) {
+    if (error.code !== 'ESRCH') throw error;
+  }
+}
 
 try {
   const deadline = Date.now() + 120_000;
@@ -55,6 +79,12 @@ try {
     ['/notes', 200, 'Notes'],
     ['/blog', 200, 'Articles'],
     ['/blog/2026-03-04-for-god-so-loved', 200, 'For God So Loved'],
+    ['/resume', 200, 'Résumé'],
+    ['/bitcoin', 200, 'Why I save in Bitcoin'],
+    ['/support', 200, 'Support Me'],
+    ['/privacy', 200, 'Privacy'],
+    ['/oura-health', 200, 'Sunday Health Review'],
+    ['/robots.txt', 200, 'Sitemap:'],
     ['/rss.xml', 200, '<rss'],
     ['/sitemap.xml', 200, '<urlset'],
     ['/api/subscribe', 405, null],
@@ -68,6 +98,63 @@ try {
     assert.equal(response.status, status, `${path}: ${body.slice(0, 300)}`);
     if (content) assert.ok(body.includes(content), `${path}: expected ${content}`);
     console.log(`Worker smoke: GET ${path} -> ${response.status}`);
+  }
+  // The production policy must reach pages and API responses alike.
+  for (const path of ['/', '/api/subscribe']) {
+    const { headers } = await fetch(`${base}${path}`, { signal: AbortSignal.timeout(15_000) });
+    for (const [name, expected] of [
+      ['strict-transport-security', /max-age=\d{8,}/],
+      ['x-frame-options', /^DENY$/],
+      ['x-content-type-options', /^nosniff$/],
+      ['referrer-policy', /^strict-origin-when-cross-origin$/],
+      ['permissions-policy', /camera=\(\)/],
+      ['content-security-policy', /script-src 'self' 'nonce-[^']+'/],
+      ['content-security-policy', /upgrade-insecure-requests/],
+    ]) {
+      assert.match(headers.get(name) ?? '', expected, `${path}: ${name}`);
+    }
+    const csp = headers.get('content-security-policy');
+    assert.ok(!csp.includes("'unsafe-eval'"), `${path}: CSP allows 'unsafe-eval'`);
+    // TODO: both already hold as of #390. Enable once the in-progress middleware and
+    // CSP work (src/middleware.ts, src/utils/security.ts) has merged.
+    // assert.equal(headers.get('x-nonce'), null, `${path}: nonce is exposed in a header`);
+    // assert.doesNotMatch(csp, /google|gstatic/, `${path}: CSP still allows Google origins`);
+    console.log(`Worker smoke: GET ${path} -> security headers present`);
+  }
+  // Every permanent redirect in next.config.js. Listed here, not imported, so
+  // dropping one from the config fails this check.
+  for (const [path, destination] of [
+    ['/field-notes', '/notes'],
+    ['/field-notes/opengraph-image', '/notes/opengraph-image'],
+    ['/notebook', '/notes'],
+    ['/state-of-ai', '/notes'],
+    ['/projects', '/portfolio'],
+    ['/blog/2026-05-19-mercy-while-the-nails-held', '/blog/2026-05-18-mercy-while-the-nails-held'],
+    ['/blog/category/faith', '/blog'],
+    ['/blog/tag/grace', '/blog'],
+    ['/blog/series', '/blog'],
+    ['/blog/series/easter', '/blog'],
+    ['/blog/archive/2026/05', '/blog'],
+  ]) {
+    const response = await fetch(`${base}${path}`, {
+      redirect: 'manual',
+      signal: AbortSignal.timeout(15_000),
+    });
+    assert.equal(response.status, 308, path);
+    const location = new URL(response.headers.get('location') ?? '', base);
+    assert.equal(location.pathname, destination, path);
+    console.log(`Worker smoke: GET ${path} -> 308 ${destination}`);
+  }
+  // Lightning wallets resolve brandon@saucy.tech through this document.
+  {
+    const path = '/.well-known/lnurlp/brandon';
+    const response = await fetch(`${base}${path}`, { signal: AbortSignal.timeout(15_000) });
+    assert.equal(response.status, 200, path);
+    assert.match(response.headers.get('content-type') ?? '', /^application\/json/, path);
+    const body = await response.json();
+    assert.equal(body.tag, 'payRequest', path);
+    assert.ok(body.callback, `${path}: missing callback`);
+    console.log(`Worker smoke: GET ${path} -> 200 JSON`);
   }
   // Share-card tags: a page-level `openGraph` replaces the layout's, so check
   // the pages that rely on the site-wide default still emit a full set.
@@ -132,12 +219,6 @@ try {
     console.log(`Worker smoke: GET ${path} -> ${cacheControl}`);
   }
 } finally {
-  // Stop pnpm, Wrangler and workerd, including when an assertion fails.
-  if (child.pid) {
-    try {
-      process.kill(-child.pid, 'SIGTERM');
-    } catch (error) {
-      if (error.code !== 'ESRCH') throw error;
-    }
-  }
+  // Runs when an assertion fails too.
+  stopWorker();
 }
