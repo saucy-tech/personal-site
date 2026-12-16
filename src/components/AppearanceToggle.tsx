@@ -1,31 +1,11 @@
 'use client';
 
-import { useCallback, useSyncExternalStore } from 'react';
-
-import { applyAppearance, type AppearanceMode } from '@/utils/theme';
+import { useAppearance } from '@/hooks/useAppearance';
+import { applyAppearance } from '@/utils/theme';
 import { cn } from '@/utils/helpers';
 
-function readAppearance(): AppearanceMode {
-  if (typeof document === 'undefined') return 'dark';
-  return document.documentElement.getAttribute('data-appearance') === 'light' ? 'light' : 'dark';
-}
-
-function subscribe(onChange: () => void) {
-  const obs = new MutationObserver(onChange);
-  obs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-appearance'] });
-  return () => obs.disconnect();
-}
-
-function getServerSnapshot(): AppearanceMode {
-  return 'dark';
-}
-
 export default function AppearanceToggle({ className }: { className?: string }) {
-  const mode = useSyncExternalStore(subscribe, readAppearance, getServerSnapshot);
-
-  const select = useCallback((next: AppearanceMode) => {
-    applyAppearance(next);
-  }, []);
+  const mode = useAppearance();
 
   return (
     <div
@@ -39,7 +19,7 @@ export default function AppearanceToggle({ className }: { className?: string }) 
     >
       <button
         type="button"
-        onClick={() => select('light')}
+        onClick={() => applyAppearance('light')}
         aria-pressed={mode === 'light'}
         className={cn(
           'a11y-focus-ring rounded-full px-3 py-1.5 text-xs transition',
@@ -52,7 +32,7 @@ export default function AppearanceToggle({ className }: { className?: string }) 
       </button>
       <button
         type="button"
-        onClick={() => select('dark')}
+        onClick={() => applyAppearance('dark')}
         aria-pressed={mode === 'dark'}
         className={cn(
           'a11y-focus-ring rounded-full px-3 py-1.5 text-xs transition',

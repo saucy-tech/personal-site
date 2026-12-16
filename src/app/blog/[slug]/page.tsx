@@ -8,7 +8,7 @@ import PostTableOfContents from '@/components/PostTableOfContents';
 import ReadingProgress from '@/components/ReadingProgress';
 import ShareButtons from '@/components/ShareButtons';
 import SubscribeCard from '@/components/SubscribeCard';
-import { cn, formatPostDate } from '@/utils/helpers';
+import { formatPostDate } from '@/utils/helpers';
 import {
   getAllPostsMeta,
   getPostBySlug,
@@ -21,13 +21,10 @@ import { AUTHOR_NAME, absoluteUrl } from '@/utils/constants';
 import { siteOpenGraph, siteTwitter } from '@/utils/open-graph';
 import { getPostJsonLd } from '@/utils/structured-data';
 
-/** Uses the shared `--surface` token when defined, else a light/dark-safe foreground tint. */
-const surface = 'bg-[var(--surface,color-mix(in_srgb,var(--foreground)_4%,transparent))]';
+const chipClass =
+  'rounded-full border border-(--surface-border) bg-(--surface) px-3 py-1 text-xs text-(--text-secondary)';
 
-const chipClass = cn(
-  'rounded-full border border-(--surface-border) px-3 py-1 text-xs text-(--text-secondary)',
-  surface
-);
+const POST_BODY_ID = 'post-body';
 
 export async function generateStaticParams() {
   return getAllPostsMeta().map((post) => ({ slug: post.slug }));
@@ -78,55 +75,60 @@ export default async function PostPage({ params }: PostPageProps) {
 
   return (
     <PageLayout title={post.title} backHref="/blog" backLabel="Back to Blog">
-      <ReadingProgress />
+      <ReadingProgress targetId={POST_BODY_ID} />
       <script
         suppressHydrationWarning
         type="application/ld+json"
         {...(nonce ? { nonce } : {})}
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <div className="mx-auto grid max-w-6xl gap-8 xl:grid-cols-[minmax(0,1fr)_18rem]">
+      <div className="grid max-w-6xl gap-8 xl:grid-cols-[minmax(0,1fr)_18rem]">
         <div id="post-top" className="space-y-10">
-          <section className="overflow-hidden rounded-4xl border border-(--accent-border) bg-[radial-gradient(circle_at_top_right,rgb(var(--accent-rgb)/0.18),transparent_42%),linear-gradient(180deg,rgba(255,255,255,0.05),rgba(255,255,255,0.02))] p-6 sm:p-8">
+          <div className="max-w-3xl">
             <div className="flex flex-wrap gap-2">
-              <span className="rounded-full border border-(--accent-border) bg-(--accent-transparent) px-3 py-1 text-xs uppercase tracking-[0.18em] text-(--accent)">
-                {post.categoryLabel}
-              </span>
+              <span className={chipClass}>{post.categoryLabel}</span>
               <span className={chipClass}>{formatPostDate(post.date)}</span>
               <span className={chipClass}>{post.readingTimeMinutes} min read</span>
               {post.series && <span className={chipClass}>{post.series}</span>}
             </div>
 
             {post.excerpt && (
-              <p className="mt-6 max-w-2xl text-lg leading-relaxed text-(--text-secondary) sm:text-xl">
-                {post.excerpt}
-              </p>
+              <p className="mt-6 text-lg leading-relaxed text-(--text-secondary)">{post.excerpt}</p>
             )}
 
             {post.tags.length > 0 && (
-              <div className="mt-6 flex flex-wrap gap-2">
+              <ul aria-label="Tags" className="mt-6 flex flex-wrap gap-1.5 print:hidden">
                 {post.tags.map((tag) => (
-                  <span key={tag} className={chipClass}>
+                  <li
+                    key={tag}
+                    className="rounded-sm border border-(--surface-border) px-1.5 py-0.5 font-mono text-xs text-(--text-secondary)"
+                  >
                     {tag}
-                  </span>
+                  </li>
                 ))}
-              </div>
+              </ul>
             )}
-          </section>
+          </div>
 
-          {post.audio && <DevotionAudio src={post.audio} title={post.title} />}
+          {post.audio && (
+            <div className="print:hidden">
+              <DevotionAudio src={post.audio} title={post.title} />
+            </div>
+          )}
 
           {(seriesNeighbors.previous || seriesNeighbors.next) && (
             <section
               aria-label="Series navigation"
-              className="rounded-2xl border border-(--accent-border) bg-(--accent-transparent) px-4 py-3 text-sm"
+              className="rounded-md border border-(--surface-border) bg-(--surface) px-5 py-4 text-sm print:hidden"
             >
-              <p className="text-xs uppercase tracking-[0.18em] text-(--accent)">In this series</p>
+              <p className="text-xs uppercase tracking-widest text-(--text-secondary)">
+                In this series
+              </p>
               <div className="mt-2 flex flex-wrap gap-4">
                 {seriesNeighbors.previous && (
                   <Link
                     href={`/blog/${seriesNeighbors.previous.slug}`}
-                    className="a11y-focus-ring font-medium text-(--text-primary) hover:text-(--accent)"
+                    className="a11y-focus-ring rounded-xs font-medium text-(--accent) underline underline-offset-4 hover:text-(--text-primary)"
                   >
                     ← {seriesNeighbors.previous.title}
                   </Link>
@@ -134,7 +136,7 @@ export default async function PostPage({ params }: PostPageProps) {
                 {seriesNeighbors.next && (
                   <Link
                     href={`/blog/${seriesNeighbors.next.slug}`}
-                    className="a11y-focus-ring font-medium text-(--text-primary) hover:text-(--accent)"
+                    className="a11y-focus-ring rounded-xs font-medium text-(--accent) underline underline-offset-4 hover:text-(--text-primary)"
                   >
                     {seriesNeighbors.next.title} →
                   </Link>
@@ -149,65 +151,65 @@ export default async function PostPage({ params }: PostPageProps) {
             </div>
           )}
 
-          <article className="prose prose-invert prose-p:text-[1.05rem] prose-p:leading-8 prose-headings:scroll-mt-24 prose-headings:font-semibold prose-headings:text-(--text-primary) prose-h2:mt-12 prose-h2:border-t prose-h2:border-(--surface-border) prose-h2:pt-8 prose-h2:text-2xl prose-h3:mt-10 prose-h3:text-xl prose-a:text-(--accent) prose-a:no-underline prose-a:decoration-[0.1em] prose-a:underline-offset-[0.2em] prose-a:hover:text-(--text-primary) focus-visible:prose-a:rounded-xs focus-visible:prose-a:outline-hidden focus-visible:prose-a:ring-2 focus-visible:prose-a:ring-(--focus-ring) focus-visible:prose-a:ring-offset-2 focus-visible:prose-a:ring-offset-(--background) [&_a]:prose-headings:no-underline [&_a]:prose-headings:text-(--accent) [&_a]:prose-headings:hover:text-(--text-primary) prose-strong:text-(--text-primary) prose-blockquote:rounded-2xl prose-blockquote:border-l-4 prose-blockquote:border-(--accent) prose-blockquote:bg-[var(--surface,color-mix(in_srgb,var(--foreground)_4%,transparent))] prose-blockquote:px-6 prose-blockquote:py-4 prose-blockquote:text-(--text-primary) prose-hr:border-(--surface-border) prose-img:rounded-3xl prose-img:border prose-img:border-(--surface-border) prose-img:shadow-[0_18px_40px_rgba(0,0,0,0.25)] prose-figcaption:text-sm prose-figcaption:text-(--text-secondary) editorial-measure">
+          <article
+            id={POST_BODY_ID}
+            className="prose prose-invert prose-p:text-[1.05rem] prose-p:leading-8 prose-headings:scroll-mt-24 prose-headings:font-semibold prose-headings:text-(--text-primary) prose-h2:mt-12 prose-h2:border-t prose-h2:border-(--surface-border) prose-h2:pt-8 prose-h2:text-2xl prose-h3:mt-10 prose-h3:text-xl prose-a:text-(--accent) prose-a:underline prose-a:decoration-[0.1em] prose-a:underline-offset-[0.2em] prose-a:hover:text-(--text-primary) prose-a:a11y-focus-ring prose-a:rounded-xs prose-strong:text-(--text-primary) prose-blockquote:rounded-sm prose-blockquote:border-l-4 prose-blockquote:border-(--accent) prose-blockquote:bg-(--surface) prose-blockquote:px-6 prose-blockquote:py-4 prose-blockquote:text-(--text-primary) prose-hr:border-(--surface-border) prose-img:rounded-md prose-img:border prose-img:border-(--surface-border) prose-figcaption:text-sm prose-figcaption:text-(--text-secondary) editorial-measure"
+          >
             {/* Compiled from markdown at build time (gen:posts); Workers cannot
                 run next-mdx-remote's request-time compile (no dynamic codegen). */}
             <div dangerouslySetInnerHTML={{ __html: post.html }} />
           </article>
 
-          <ShareButtons
-            title={post.title}
-            url={absoluteUrl(`/blog/${post.slug}`)}
-            excerpt={post.excerpt}
-          />
+          <div className="print:hidden">
+            <ShareButtons
+              title={post.title}
+              url={absoluteUrl(`/blog/${post.slug}`)}
+              excerpt={post.excerpt}
+            />
+          </div>
 
           {relatedPosts.length > 0 && (
-            <section
-              className={cn('rounded-4xl border border-(--surface-border) p-6 sm:p-8', surface)}
-            >
-              <div className="flex items-center justify-between gap-4">
-                <div>
-                  <p className="text-sm uppercase tracking-[0.18em] text-(--accent)">
-                    Related Posts
-                  </p>
-                  <h2 className="mt-2 text-2xl font-semibold text-(--text-primary)">
-                    Keep reading
-                  </h2>
-                </div>
+            <section aria-labelledby="related-posts" className="space-y-4 print:hidden">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
+                <h2 id="related-posts" className="text-2xl font-semibold">
+                  Keep reading
+                </h2>
                 <Link
                   href="/blog"
-                  className="a11y-focus-ring rounded-xs text-sm font-medium text-(--accent) transition hover:text-(--text-primary)"
+                  className="a11y-focus-ring rounded-xs text-sm font-medium text-(--accent) underline underline-offset-4 transition hover:text-(--text-primary)"
                 >
                   Browse all posts
                 </Link>
               </div>
 
-              <div className="mt-6 grid gap-4 md:grid-cols-3">
+              <div className="grid gap-4 md:grid-cols-3">
                 {relatedPosts.map((relatedPost) => (
-                  <Link
+                  // The title link stretches over the card, as in BlogArchive.
+                  <article
                     key={relatedPost.slug}
-                    href={`/blog/${relatedPost.slug}`}
-                    className={cn(
-                      'a11y-focus-ring group rounded-3xl border border-(--accent-border) p-5 transition hover:border-(--accent) hover:bg-(--accent-transparent)',
-                      surface
-                    )}
+                    className="group relative rounded-md border border-(--surface-border) bg-(--surface) p-5 transition-colors hover:border-(--accent-border) focus-within:border-(--accent-border)"
                   >
-                    <p className="text-xs uppercase tracking-[0.18em] text-(--accent)">
+                    <p className="text-xs uppercase tracking-wider text-(--text-secondary)">
                       {formatPostDate(relatedPost.date)}
                     </p>
-                    <h3 className="mt-3 text-xl font-semibold leading-tight text-(--text-primary) transition group-hover:text-(--accent)">
-                      {relatedPost.title}
+                    <h3 className="mt-3 text-lg font-semibold leading-tight">
+                      <Link
+                        href={`/blog/${relatedPost.slug}`}
+                        className="a11y-focus-ring rounded-xs transition-colors after:absolute after:inset-0 after:content-[''] group-hover:text-(--accent)"
+                      >
+                        {relatedPost.title}
+                      </Link>
                     </h3>
                     <p className="mt-3 text-sm leading-relaxed text-(--text-secondary)">
                       {relatedPost.excerpt}
                     </p>
-                  </Link>
+                  </article>
                 ))}
               </div>
             </section>
           )}
 
-          <section aria-label="Subscribe">
+          <section aria-label="Subscribe" className="print:hidden">
             <SubscribeCard context="post" />
           </section>
         </div>

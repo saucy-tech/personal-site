@@ -3,7 +3,6 @@ import PageLayout from '@/components/PageLayout';
 import { Metadata } from 'next';
 import { pageMetadata } from '@/utils/open-graph';
 import ClientTipJar from '@/components/ClientTipJar';
-import Section from '@/components/Section';
 import { validators } from '@/utils/security';
 
 export const metadata: Metadata = pageMetadata({
@@ -27,50 +26,47 @@ export default async function Support({ searchParams }: SupportPageProps) {
 
   return (
     <PageLayout title="Support Me" readingWidth>
-      <p className="text-lg text-(--text-secondary) mb-10 text-center">
+      <p className="text-base leading-relaxed text-(--text-secondary)">
         Choose a way to support my work and our family.
       </p>
 
-      <div id="lightning-tip-jar">
-        <Section emoji="⚡" title="Lightning Tip Jar">
-          {/* TipJar is client-only: placeholder shown during SSR */}
-          <ClientTipJar key={initialMemo ?? 'default'} initialMemo={initialMemo} />
-        </Section>
-      </div>
+      <section id="lightning-tip-jar" className="scroll-mt-8">
+        <h2 className="text-2xl font-semibold">Lightning Tip Jar</h2>
+        {/* TipJar is client-only: placeholder shown during SSR */}
+        <ClientTipJar key={initialMemo ?? 'default'} initialMemo={initialMemo} />
+      </section>
 
-      <Section emoji="🎓" title={"Gift to My Son's 529 Plan"}>
-        <div className="w-full max-w-md mx-auto p-6">
-          <div className="border border-(--accent-border) rounded-lg p-6">
-            <p className="text-(--text-secondary) mb-3">
-              Invest in my son&apos;s future through our Ugift code:
-            </p>
-            <a
-              href="https://www.ugift529.com/gifttpl/ugift/create/viewGiftCodeDetails.cs?ugiftcode=21W-40K"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="a11y-focus-ring block text-sm wrap-break-word bg-(--surface) border border-(--surface-border) p-3 rounded-sm underline transition-colors hover:bg-(--surface-hover)"
-            >
-              21W-40K
-            </a>
-          </div>
+      <section className="space-y-4">
+        <h2 className="text-2xl font-semibold">Gift to My Son&apos;s 529 Plan</h2>
+        <div className="rounded-sm border border-(--surface-border) bg-(--surface) p-6">
+          <p className="text-(--text-secondary) mb-3">
+            Invest in my son&apos;s future through our Ugift code:
+          </p>
+          <a
+            href="https://www.ugift529.com/gifttpl/ugift/create/viewGiftCodeDetails.cs?ugiftcode=21W-40K"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="a11y-focus-ring block text-sm wrap-break-word bg-(--background) border border-(--surface-border) p-3 rounded-sm text-(--accent) underline underline-offset-4 transition-colors hover:bg-(--surface-hover)"
+          >
+            21W-40K
+          </a>
         </div>
-      </Section>
+      </section>
 
-      <Section emoji="🏦" title={"Gift to My Son's Trump Account"}>
-        <div className="w-full max-w-md mx-auto p-6">
-          <div className="border border-(--accent-border) rounded-lg p-6">
-            <p className="text-(--text-secondary) mb-4">
-              Family and friends can email me for the private contribution link.
-            </p>
-            <EmailLink
-              subject="Trump Account contribution link"
-              className="a11y-focus-ring inline-block rounded-sm bg-(--accent) px-4 py-2 text-sm font-medium text-(--on-accent) transition hover:bg-(--accent-dark)"
-            >
-              Request the contribution link
-            </EmailLink>
-          </div>
+      <section className="space-y-4">
+        <h2 className="text-2xl font-semibold">Gift to My Son&apos;s Trump Account</h2>
+        <div className="rounded-sm border border-(--surface-border) bg-(--surface) p-6">
+          <p className="text-(--text-secondary) mb-4">
+            Family and friends can email me for the private contribution link.
+          </p>
+          <EmailLink
+            subject="Trump Account contribution link"
+            className="a11y-focus-ring inline-block rounded-sm bg-(--accent) px-4 py-2 text-sm font-medium text-(--on-accent) transition hover:bg-(--accent-dark)"
+          >
+            Request the contribution link
+          </EmailLink>
         </div>
-      </Section>
+      </section>
     </PageLayout>
   );
 }

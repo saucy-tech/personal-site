@@ -54,7 +54,7 @@ export default function Bitcoin() {
 
       {/* START HERE SECTION */}
       <section>
-        <h2 className="text-2xl font-semibold mt-8 mb-4">Start here</h2>
+        <h2 className="text-2xl font-semibold mb-4">Start here</h2>
         <div className={`${cardClass} space-y-6`}>
           <div className="text-center mb-6">
             <p className="text-lg mb-4">New to Bitcoin? Start with this documentary.</p>
@@ -75,7 +75,7 @@ export default function Bitcoin() {
             <p className="mb-4">After watching the documentary, I recommend these resources:</p>
             <ul className="list-disc list-inside space-y-2">
               <li>
-                <strong>📚 Read:</strong>{' '}
+                <strong>Read:</strong>{' '}
                 <a
                   href="https://river.com/learn/bitcoin-in-10-minutes/"
                   target="_blank"
@@ -87,7 +87,7 @@ export default function Bitcoin() {
                 – A concise guide covering the essentials of Bitcoin in 10 minutes.
               </li>
               <li>
-                <strong>📚 Read:</strong>{' '}
+                <strong>Read:</strong>{' '}
                 <a
                   href="https://www.amazon.com/Bitcoin-Standard-Decentralized-Alternative-Central/dp/1119473861"
                   target="_blank"
@@ -99,7 +99,7 @@ export default function Bitcoin() {
                 – The most comprehensive book on Bitcoin&apos;s role in monetary history.
               </li>
               <li>
-                <strong>🎥 Watch:</strong>{' '}
+                <strong>Watch:</strong>{' '}
                 <a
                   href="https://www.youtube.com/watch?v=4rvTppy1qLI&list=PL2jAZ0x9H0bQFY6wIbQfnrnIlqMcSHd6X"
                   target="_blank"
@@ -119,14 +119,14 @@ export default function Bitcoin() {
       <section>
         <h2 className="text-2xl font-semibold mb-4">Growing resource list</h2>
         <div className={`${cardClass} space-y-6`}>
-          <p className="text-md mb-2">
+          <p className="mb-2">
             A curated list of resources that have shaped my understanding of Bitcoin - from
             technical deep dives to philosophical discussions about money and society. I&apos;ll
             keep adding to it as I discover more valuable content.
           </p>
 
           <div>
-            <h3 className="text-xl font-semibold mb-3">📖 Read</h3>
+            <h3 className="text-xl font-semibold mb-3">Read</h3>
             <ul className="list-disc list-inside space-y-2">
               <li>
                 <a
@@ -169,7 +169,7 @@ export default function Bitcoin() {
           </div>
 
           <div>
-            <h3 className="text-xl font-semibold mb-3">🎥 Watch/Listen</h3>
+            <h3 className="text-xl font-semibold mb-3">Watch/Listen</h3>
             <ul className="list-disc list-inside space-y-2">
               <li>
                 <a
@@ -204,7 +204,7 @@ export default function Bitcoin() {
 
       {/* WHERE TO BUY */}
       <section>
-        <h2 className="text-2xl font-semibold mt-8 mb-4">How I buy Bitcoin</h2>
+        <h2 className="text-2xl font-semibold mb-4">How I buy Bitcoin</h2>
         <div className={`${cardClass} space-y-4`}>
           <p>
             I use{' '}
@@ -238,7 +238,7 @@ export default function Bitcoin() {
       </section>
 
       <section>
-        <h2 className="text-2xl font-semibold mt-8 mb-4">Notes</h2>
+        <h2 className="text-2xl font-semibold mb-4">Notes</h2>
         <div className={`${cardClass} space-y-3 text-sm leading-relaxed`}>
           <p>
             <Link href="/notes" className={linkClass}>

@@ -31,6 +31,7 @@ export default function Footer({ className, navItems }: FooterProps) {
         </div>
         <div
           className="flex flex-wrap justify-center items-center gap-4"
+          role="group"
           aria-label="Site appearance"
         >
           <ThemeToggle />

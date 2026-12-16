@@ -9,6 +9,11 @@ interface PostTableOfContentsProps {
   headings: PostHeading[];
 }
 
+function scrollToTop() {
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+}
+
 export default function PostTableOfContents({ headings }: PostTableOfContentsProps) {
   const headingIds = useMemo(() => headings.map((heading) => heading.id), [headings]);
   const [activeId, setActiveId] = useState<string | null>(headingIds[0] ?? null);
@@ -58,14 +63,15 @@ export default function PostTableOfContents({ headings }: PostTableOfContentsPro
   const resolvedActiveId = activeId ?? headingIds[0] ?? null;
 
   return (
-    <div className="space-y-3 rounded-3xl border border-white/10 bg-white/3 p-5 xl:sticky xl:top-24">
-      <p className="text-xs uppercase tracking-[0.18em] text-(--accent)">On this page</p>
+    <div className="space-y-3 rounded-md border border-(--surface-border) bg-(--surface) p-5 xl:sticky xl:top-24 print:hidden">
+      <p className="text-xs uppercase tracking-widest text-(--text-secondary)">On this page</p>
       <nav aria-label="Table of contents">
         <ul className="space-y-2">
           {headings.map((heading, index) => (
             <li key={`${heading.id}-${index}`}>
               <a
                 href={`#${heading.id}`}
+                aria-current={resolvedActiveId === heading.id ? 'location' : undefined}
                 className={cn(
                   'a11y-focus-ring block rounded-sm px-2 py-1 text-sm transition',
                   heading.level === 3 && 'pl-5',
@@ -82,8 +88,8 @@ export default function PostTableOfContents({ headings }: PostTableOfContentsPro
       </nav>
       <button
         type="button"
-        onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-        className="a11y-focus-ring text-sm font-medium text-(--accent) transition hover:text-(--text-primary)"
+        onClick={scrollToTop}
+        className="a11y-focus-ring rounded-xs text-sm font-medium text-(--accent) transition hover:text-(--text-primary)"
       >
         Back to top
       </button>
