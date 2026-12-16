@@ -45,6 +45,8 @@
     "node_modules",
     "**/*.test.ts",
     "**/*.test.tsx",
-    "src/test-utils"
+    "src/test-utils",
+    "e2e",
+    "playwright.config.ts"
   ]
 }

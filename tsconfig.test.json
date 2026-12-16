@@ -1,0 +1,31 @@
+// Typechecks the tests, which tsconfig.json leaves out of the app build.
+// Run with `pnpm typecheck:test`; part of `pnpm check` and `pnpm quality:gate`.
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "incremental": false,
+    "types": ["node", "jest", "@testing-library/jest-dom"],
+    // The only hits are leftover `import React` lines, which the JSX runtime no longer needs.
+    "noUnusedLocals": false
+  },
+  "include": [
+    "next-env.d.ts",
+    "src/**/*.test.ts",
+    "src/**/*.test.tsx",
+    "src/test-utils/**/*.ts",
+    "scripts/**/*.test.ts",
+    "e2e/**/*.ts",
+    "playwright.config.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    // Known type errors, left for the owners of these files. Delete each line once
+    // its file is clean, and do not add new ones.
+    "src/app/api/btcusd/route.test.ts",
+    "src/components/Profile.test.tsx",
+    "src/data/field-notes.test.ts",
+    "src/utils/logger.test.ts",
+    "src/utils/posts.test.ts",
+    "src/utils/security.test.ts"
+  ]
+}
