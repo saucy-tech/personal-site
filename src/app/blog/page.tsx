@@ -5,19 +5,17 @@ import { Suspense } from 'react';
 import BlogArchive from '@/components/BlogArchive';
 import PageLayout from '@/components/PageLayout';
 import { pageMetadata } from '@/utils/open-graph';
-import Section from '@/components/Section';
 import SubscribeForm from '@/components/SubscribeForm';
-import { cn, formatPostDate } from '@/utils/helpers';
+import { formatPostDate } from '@/utils/helpers';
 import { getAllPostsMeta } from '@/utils/posts';
 import { POST_CATEGORIES } from '@/utils/post-taxonomy';
 
-/** Uses the shared `--surface` token when defined, else a light/dark-safe foreground tint. */
-const surface = 'bg-[var(--surface,color-mix(in_srgb,var(--foreground)_4%,transparent))]';
-
-const chipClass = cn(
-  'rounded-full border border-(--surface-border) px-3 py-1 text-xs text-(--text-secondary)',
-  surface
-);
+const cardClass = 'rounded-md border border-(--surface-border) bg-(--surface) p-5';
+const eyebrowClass = 'text-sm uppercase tracking-widest text-(--text-secondary)';
+const linkClass =
+  'a11y-focus-ring inline-flex rounded-xs text-sm font-medium text-(--accent) underline underline-offset-4 transition hover:text-(--text-primary)';
+const chipClass =
+  'rounded-full border border-(--surface-border) bg-(--surface) px-3 py-1 text-xs text-(--text-secondary)';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Articles & Reflections',
@@ -50,10 +48,10 @@ export default function BlogIndex() {
 
   return (
     <PageLayout title="Articles & Reflections" backHref="/" backLabel="Back to Home">
-      <section className="grid gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,0.9fr)]">
-        <div className={cn('rounded-4xl border border-(--accent-border) p-6 sm:p-8', surface)}>
-          <p className="text-sm uppercase tracking-[0.22em] text-(--accent)">Writing Library</p>
-          <h2 className="mt-4 max-w-2xl text-3xl font-semibold leading-tight text-(--text-primary) sm:text-4xl">
+      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,0.9fr)]">
+        <section>
+          <p className={eyebrowClass}>Writing Library</p>
+          <h2 className="mt-3 max-w-2xl text-2xl font-semibold leading-tight">
             Biblical reflections, daily devotions, and essays with room to browse.
           </h2>
           <p className="mt-4 max-w-2xl text-base leading-relaxed text-(--text-secondary)">
@@ -64,127 +62,117 @@ export default function BlogIndex() {
           <div className="mt-6 flex flex-wrap gap-3">
             <a
               href="#library"
-              className="a11y-focus-ring rounded-full bg-(--accent) px-5 py-2.5 text-sm font-medium text-(--on-accent) transition hover:brightness-110"
+              className="a11y-focus-ring inline-flex min-h-11 items-center rounded-sm bg-(--accent) px-5 text-sm font-medium text-(--on-accent) transition hover:bg-(--accent-dark)"
             >
               Browse the library
             </a>
             <a
               href="#subscribe"
-              className="a11y-focus-ring rounded-full border border-(--accent-border) px-5 py-2.5 text-sm font-medium text-(--text-primary) transition hover:border-(--accent) hover:bg-(--accent-transparent)"
+              className="a11y-focus-ring inline-flex min-h-11 items-center rounded-sm border border-(--accent-border) px-5 text-sm font-medium text-(--accent) transition hover:bg-(--accent-transparent)"
             >
               Subscribe for updates
             </a>
           </div>
-        </div>
+
+          <dl className="mt-8 grid grid-cols-3 gap-3">
+            {statCards.map((stat) => (
+              <div
+                key={stat.label}
+                className="flex flex-col-reverse justify-end gap-1 rounded-sm border border-(--surface-border) bg-(--surface) px-4 py-3"
+              >
+                <dt className="text-sm leading-snug text-(--text-secondary)">{stat.label}</dt>
+                <dd className="text-lg font-semibold leading-tight sm:text-xl">{stat.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
 
         {latest && (
-          <section className="rounded-4xl border border-(--accent-border) bg-[radial-gradient(circle_at_top_right,rgb(var(--accent-rgb)/0.14),transparent_42%),linear-gradient(180deg,rgba(255,255,255,0.05),rgba(255,255,255,0.02))] p-6">
-            <p className="text-sm uppercase tracking-[0.18em] text-(--accent)">Latest Post</p>
+          <section aria-labelledby="latest-post" className={cardClass}>
+            <h2 id="latest-post" className={eyebrowClass}>
+              Latest Post
+            </h2>
 
             <div className="mt-4 flex flex-wrap gap-2">
-              <span className="rounded-full border border-(--accent-border) bg-(--accent-transparent) px-3 py-1 text-xs uppercase tracking-[0.18em] text-(--accent)">
-                {latest.categoryLabel}
-              </span>
+              <span className={chipClass}>{latest.categoryLabel}</span>
               <span className={chipClass}>{formatPostDate(latest.date)}</span>
               {latest.series && <span className={chipClass}>{latest.series}</span>}
             </div>
 
-            <h3 className="mt-5 text-2xl font-semibold leading-tight text-(--text-primary)">
-              {latest.title}
-            </h3>
+            <h3 className="mt-4 text-xl font-semibold leading-tight">{latest.title}</h3>
             <p className="mt-3 text-sm leading-relaxed text-(--text-secondary)">{latest.excerpt}</p>
 
-            <Link
-              href={`/blog/${latest.slug}`}
-              className="a11y-focus-ring mt-5 inline-flex rounded-xs text-sm font-medium text-(--accent) transition hover:text-(--text-primary)"
-            >
+            <Link href={`/blog/${latest.slug}`} className={`mt-4 ${linkClass}`}>
               Read the latest article →
             </Link>
           </section>
         )}
-      </section>
-
-      <div className="grid gap-4 sm:grid-cols-3">
-        {statCards.map((stat) => (
-          <div
-            key={stat.label}
-            className={cn('rounded-3xl border border-(--accent-border) p-5', surface)}
-          >
-            <p className="text-sm uppercase tracking-[0.18em] text-(--text-secondary)">
-              {stat.label}
-            </p>
-            <p className="mt-3 text-3xl font-semibold text-(--text-primary)">{stat.value}</p>
-          </div>
-        ))}
       </div>
 
-      <section className="grid gap-4 lg:grid-cols-3">
+      <div className="grid gap-4 lg:grid-cols-3">
         {categoryCards.map((category) => (
-          <div
+          <section
             key={category.key}
-            className={cn('rounded-4xl border border-(--accent-border) p-5', surface)}
+            aria-labelledby={`category-${category.key}`}
+            className={cardClass}
           >
             <div className="flex items-center justify-between gap-3">
-              <p className="text-sm uppercase tracking-[0.18em] text-(--accent)">
+              <h2 id={`category-${category.key}`} className="text-lg font-semibold leading-tight">
                 {category.label}
-              </p>
+              </h2>
               <span className={chipClass}>{category.count} posts</span>
             </div>
-            <p className="mt-4 text-sm leading-relaxed text-(--text-secondary)">
+            <p className="mt-3 text-sm leading-relaxed text-(--text-secondary)">
               {category.description}
             </p>
-            <div className="mt-5 flex flex-col gap-2">
+            <div className="mt-4 flex flex-col items-start gap-2">
               {category.key === 'daily-word' && (
                 <a
                   href="https://morningportion.com"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="a11y-focus-ring inline-flex rounded-xs text-sm font-medium text-(--accent) transition hover:text-(--text-primary)"
+                  className={linkClass}
                 >
                   Read new entries at morningportion.com →
                 </a>
               )}
               {category.href && (
-                <Link
-                  href={category.href}
-                  className="a11y-focus-ring inline-flex rounded-xs text-sm font-medium text-(--accent) transition hover:text-(--text-primary)"
-                >
+                <Link href={category.href} className={linkClass}>
                   Browse the archive →
                 </Link>
               )}
               {category.latest && (
-                <Link
-                  href={`/blog/${category.latest.slug}`}
-                  className="a11y-focus-ring inline-flex rounded-xs text-sm font-medium text-(--accent) transition hover:text-(--text-primary)"
-                >
+                <Link href={`/blog/${category.latest.slug}`} className={linkClass}>
                   Latest: {category.latest.title}
                 </Link>
               )}
             </div>
-          </div>
+          </section>
         ))}
+      </div>
+
+      <section id="library" aria-labelledby="library-heading" className="scroll-mt-8 space-y-4">
+        <h2 id="library-heading" className="text-2xl font-semibold">
+          Explore the Library
+        </h2>
+        <p className="text-base leading-relaxed text-(--text-secondary)">
+          Search by topic, filter by category, and browse recent writing without digging through a
+          long archive.
+        </p>
+        <Suspense fallback={<p className="text-sm text-(--text-secondary)">Loading filters…</p>}>
+          <BlogArchive posts={posts} />
+        </Suspense>
       </section>
 
-      <div id="library">
-        <Section title="Explore the Library" emoji="🗂️">
-          <p className="text-sm leading-relaxed text-(--text-secondary)">
-            Search by topic, filter by category, and browse recent writing without digging through a
-            long archive.
-          </p>
-          <Suspense fallback={<p className="text-sm text-(--text-secondary)">Loading filters…</p>}>
-            <BlogArchive posts={posts} />
-          </Suspense>
-        </Section>
-      </div>
-
-      <div id="subscribe">
-        <Section title="Subscribe" emoji="✉️">
-          <p className="text-sm leading-relaxed text-(--text-secondary)">
-            New essays, field notes, and writing — straight to your inbox.
-          </p>
-          <SubscribeForm />
-        </Section>
-      </div>
+      <section id="subscribe" aria-labelledby="subscribe-heading" className="scroll-mt-8 space-y-4">
+        <h2 id="subscribe-heading" className="text-2xl font-semibold">
+          Subscribe
+        </h2>
+        <p className="text-base leading-relaxed text-(--text-secondary)">
+          New essays, field notes, and writing — straight to your inbox.
+        </p>
+        <SubscribeForm />
+      </section>
     </PageLayout>
   );
 }
