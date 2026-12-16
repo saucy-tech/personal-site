@@ -115,8 +115,8 @@ try {
     }
     const csp = headers.get('content-security-policy');
     assert.ok(!csp.includes("'unsafe-eval'"), `${path}: CSP allows 'unsafe-eval'`);
-    // TODO: enable once the middleware stops echoing the nonce and the Google
-    // origins leave the policy (both in src/utils/security.ts / src/middleware.ts).
+    // TODO: both already hold as of #390. Enable once the in-progress middleware and
+    // CSP work (src/middleware.ts, src/utils/security.ts) has merged.
     // assert.equal(headers.get('x-nonce'), null, `${path}: nonce is exposed in a header`);
     // assert.doesNotMatch(csp, /google|gstatic/, `${path}: CSP still allows Google origins`);
     console.log(`Worker smoke: GET ${path} -> security headers present`);
