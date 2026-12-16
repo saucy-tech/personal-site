@@ -20,7 +20,7 @@ The things I build live in different places: products on their own domains and o
 | `/about` | Background |
 | `/resume` | Résumé — experience, products, awards, and skills, with a PDF download (content in `src/data/resume.ts`) |
 | `/bitcoin`, `/links` | Bitcoin resources and a set of trackers and dashboards |
-| `/support` | Lightning tips and email subscription |
+| `/support` | Lightning tips and family gift links |
 | `/privacy` | How the site handles email subscriptions, preferences, and technical data |
 | `/oura-health` | Disclosure page for a private Oura health-data integration, plus its privacy and terms pages |
 
@@ -58,7 +58,7 @@ Posts are not rendered at request time. `pnpm gen:posts` runs `scripts/generate-
 
 ## Quality gate
 
-`pnpm quality:gate` is the check to run before pushing. CI runs the same command, then build and E2E smoke tests. It covers:
+`pnpm quality:gate` is the check to run before pushing. CI runs the same command, then the build and the Worker smoke test. It covers:
 
 ```
 pnpm lint
@@ -111,7 +111,7 @@ Verify with `curl -sI https://saucy.tech | grep -i content-security-policy`, or 
 
 ### Devotion broadcast
 
-Merging a post does not email anyone, and this repo no longer sends Daily Word email. Devotion authoring and the Kit broadcast moved to `the-morning-portion`; the archive's manual broadcast and correction workflows and their `KIT_API_KEY` Actions secret were removed on 2026-10-24. `pnpm broadcast` remains a local manual fallback that creates a draft from the latest post by frontmatter date, using `CK_SECRET_KEY` and `CK_PUBLISHER_ID` from your local env.
+Merging a post does not email anyone, and this repo no longer sends Daily Word email. Devotion authoring and the Kit broadcast moved to `the-morning-portion`; the archive's manual broadcast and correction workflows and their `KIT_API_KEY` Actions secret were removed on 2026-10-24. `pnpm broadcast` remains a local manual fallback that creates a draft from the latest post by frontmatter date, using `CONVERTKIT_API_KEY` (a Kit v4 key) and `NEXT_PUBLIC_APP_URL` from your local env.
 
 ### Résumé PDF
 
@@ -136,10 +136,8 @@ LNURL_METADATA_DESC=
 NEXT_PUBLIC_APP_URL=           # site URL, used for OpenGraph and absolute links
 SITE_URL=                      # optional canonical override
 
-CONVERTKIT_API_KEY=            # email subscription
+CONVERTKIT_API_KEY=            # email subscription and the `pnpm broadcast` fallback
 CONVERTKIT_FORM_ID=
-CK_SECRET_KEY=                 # only for the `pnpm broadcast` fallback
-CK_PUBLISHER_ID=
 
 UPSTASH_REDIS_REST_URL=        # optional distributed rate limiting
 UPSTASH_REDIS_REST_TOKEN=

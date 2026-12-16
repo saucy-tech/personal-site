@@ -2,7 +2,7 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 
-import { loadLatestPost } from './auto-broadcast';
+import { createDraftBroadcast, loadLatestPost } from './auto-broadcast';
 
 describe('auto-broadcast post selection', () => {
   let postsDir: string;
@@ -50,5 +50,40 @@ describe('auto-broadcast post selection', () => {
     writePost('2026-05-19-tomorrow', '2026-05-19');
 
     expect(loadLatestPost(postsDir).slug).toBe('2026-05-18-today');
+  });
+});
+
+describe('createDraftBroadcast', () => {
+  const originalFetch = global.fetch;
+  const draft = { subject: 'Title', previewText: 'Excerpt', content: '<p>Body</p>' };
+
+  afterEach(() => {
+    global.fetch = originalFetch;
+  });
+
+  it('saves an unsent, unpublished draft and keeps the key out of the URL', async () => {
+    const fetchMock = jest.fn().mockResolvedValue({ ok: true });
+    global.fetch = fetchMock;
+
+    await createDraftBroadcast('kit_test', draft);
+
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe('https://api.kit.com/v4/broadcasts');
+    expect(init.headers['X-Kit-Api-Key']).toBe('kit_test');
+    expect(JSON.parse(init.body)).toEqual({
+      subject: 'Title',
+      preview_text: 'Excerpt',
+      content: '<p>Body</p>',
+      public: false,
+      send_at: null,
+    });
+  });
+
+  it('throws with the status when Kit rejects the request', async () => {
+    global.fetch = jest
+      .fn()
+      .mockResolvedValue({ ok: false, status: 401, text: async () => 'unauthorized' });
+
+    await expect(createDraftBroadcast('bad', draft)).rejects.toThrow('Kit error 401: unauthorized');
   });
 });
