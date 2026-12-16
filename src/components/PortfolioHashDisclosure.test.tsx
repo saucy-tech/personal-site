@@ -2,9 +2,16 @@ import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 
 import PortfolioHashDisclosure from '@/components/PortfolioHashDisclosure';
-import { installMatchMediaMock } from '@/test-utils/mockMatchMedia';
 
 const scrollIntoView = jest.fn();
+
+/** jsdom has no matchMedia; the component only asks about prefers-reduced-motion. */
+function preferReducedMotion(matches: boolean) {
+  window.matchMedia = ((media: string) => ({
+    matches,
+    media,
+  })) as unknown as typeof window.matchMedia;
+}
 
 function renderCards() {
   return render(
@@ -33,7 +40,7 @@ function goToHash(hash: string) {
 
 describe('PortfolioHashDisclosure', () => {
   beforeEach(() => {
-    installMatchMediaMock(false);
+    preferReducedMotion(false);
     scrollIntoView.mockClear();
     Element.prototype.scrollIntoView = scrollIntoView;
     window.history.replaceState(null, '', '/portfolio');
@@ -88,7 +95,7 @@ describe('PortfolioHashDisclosure', () => {
   });
 
   it('jumps without animation when reduced motion is preferred', () => {
-    installMatchMediaMock(true);
+    preferReducedMotion(true);
     renderCards();
     goToHash('#warp');
 
