@@ -1,0 +1,56 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(**/.env)",
+      "Read(**/.env.*)",
+      "Read(**/.dev.vars*)",
+      "Edit(**/.env)",
+      "Edit(**/.env.*)",
+      "Edit(**/.dev.vars*)",
+      "Bash(git push *--force*)",
+      "Bash(git push -f*)",
+      "Bash(git push * -f*)",
+      "Bash(git push *+*)",
+      "Bash(git branch -D *)",
+      "Bash(git * --hard*)",
+      "Bash(git checkout -- *)",
+      "Bash(git clean *)",
+      "Bash(git stash drop*)",
+      "Bash(git restore --worktree *)",
+      "Bash(git restore --source*)",
+      "Bash(gh pr merge*)",
+      "Bash(gh api *merge*)",
+      "Bash(pnpm deploy*)",
+      "Bash(pnpm run deploy*)",
+      "Bash(pnpm exec wrangler deploy*)",
+      "Bash(pnpm wrangler deploy*)",
+      "Bash(wrangler deploy*)",
+      "Bash(npx wrangler deploy*)",
+      "Bash(pnpm exec wrangler versions deploy*)",
+      "Bash(wrangler versions deploy*)",
+      "Bash(npx wrangler versions deploy*)",
+      "Bash(opennextjs-cloudflare deploy*)",
+      "Bash(pnpm exec opennextjs-cloudflare deploy*)",
+      "Bash(npx opennextjs-cloudflare deploy*)",
+      "Bash(pnpm broadcast*)",
+      "Bash(pnpm run broadcast*)",
+      "Edit(/.claude/**)",
+      "Edit(/.claude/hooks/**)",
+      "Edit(/.claude/settings*.json)",
+      "Edit(/scripts/check.sh)"
+    ]
+  },
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PROJECT_DIR}/.claude/hooks/on-stop.sh\"",
+            "timeout": 300
+          }
+        ]
+      }
+    ]
+  }
+}
