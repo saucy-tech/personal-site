@@ -1,0 +1,2 @@
+# Shell scripts break under CRLF; keep them LF on every platform.
+*.sh text eol=lf

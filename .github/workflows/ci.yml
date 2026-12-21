@@ -38,11 +38,10 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-pnpm-
 
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Run quality gate
-        run: pnpm quality:gate
+      # scripts/check.sh installs from the lockfile and runs pnpm quality:gate,
+      # the same check agents and the Stop hook run.
+      - name: Install and quality gate (scripts/check.sh)
+        run: sh scripts/check.sh
 
       - name: Type check & build
         run: pnpm build
