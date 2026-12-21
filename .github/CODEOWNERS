@@ -1,0 +1,18 @@
+# These paths decide what agents may change, how a change is checked and what
+# reaches production, so a change to any of them needs the owner's review.
+
+/.github/              @saucy-tech
+/.claude/              @saucy-tech
+/scripts/check.sh      @saucy-tech
+/REVIEW.md             @saucy-tech
+/CLAUDE.md             @saucy-tech
+/AGENTS.md             @saucy-tech
+
+# Build, deploy and security config.
+/package.json          @saucy-tech
+/pnpm-lock.yaml        @saucy-tech
+/wrangler.jsonc        @saucy-tech
+/open-next.config.ts   @saucy-tech
+/next.config.js        @saucy-tech
+/src/middleware.ts     @saucy-tech
+/src/utils/security.ts @saucy-tech

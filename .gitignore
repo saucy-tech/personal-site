@@ -38,10 +38,11 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# claude code / agent docs (local-only)
-CLAUDE.md
-AGENTS.md
-.claude/
+# claude code: CLAUDE.md, AGENTS.md and .claude/ are tracked; local state is not
+.claude/settings.local.json
+.claude/worktrees/
+.claude/launch.json
+.cc-writes/
 
 # local session notes / wrap-up artifacts
 cs50x-session-logs/
