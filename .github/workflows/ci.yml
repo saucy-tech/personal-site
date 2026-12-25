@@ -6,6 +6,13 @@ on:
   pull_request:
     branches: [main]
 
+concurrency:
+  # A newer push to the same branch supersedes the older run, so cancel it
+  # instead of finishing work that will be discarded. Branch protection
+  # always evaluates the latest commit, so the required check is unaffected.
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   ci:
     name: Build, Lint & Test
