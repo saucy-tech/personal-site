@@ -17,7 +17,7 @@ export default function Error({
   return (
     <div className="min-h-[50vh] flex items-center justify-center">
       <div className="text-center space-y-4">
-        <h2 className="text-2xl font-bold text-(--foreground)">Something went wrong!</h2>
+        <h1 className="text-2xl font-bold text-(--foreground)">Something went wrong!</h1>
         <div className="flex flex-wrap items-center justify-center gap-4">
           <button
             type="button"

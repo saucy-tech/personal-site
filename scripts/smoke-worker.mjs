@@ -77,15 +77,12 @@ try {
     ['/portfolio', 200, 'Portfolio'],
     ['/about', 200, 'About'],
     ['/notes', 200, 'Notes'],
-    ['/blog', 200, 'Articles'],
-    ['/blog/2026-03-04-for-god-so-loved', 200, 'For God So Loved'],
     ['/resume', 200, 'Résumé'],
     ['/bitcoin', 200, 'Why I save in Bitcoin'],
     ['/support', 200, 'Support Me'],
     ['/privacy', 200, 'Privacy'],
     ['/oura-health', 200, 'Sunday Health Review'],
     ['/robots.txt', 200, 'Sitemap:'],
-    ['/rss.xml', 200, '<rss'],
     ['/sitemap.xml', 200, '<urlset'],
     ['/api/subscribe', 405, null],
     ['/__worker_smoke_missing__', 404, null],
@@ -129,12 +126,29 @@ try {
     ['/notebook', '/notes'],
     ['/state-of-ai', '/notes'],
     ['/projects', '/portfolio'],
-    ['/blog/2026-05-19-mercy-while-the-nails-held', '/blog/2026-05-18-mercy-while-the-nails-held'],
-    ['/blog/category/faith', '/blog'],
-    ['/blog/tag/grace', '/blog'],
-    ['/blog/series', '/blog'],
-    ['/blog/series/easter', '/blog'],
-    ['/blog/archive/2026/05', '/blog'],
+    [
+      '/blog/2026-05-19-mercy-while-the-nails-held',
+      'https://morningportion.com/posts/2026-05-18-mercy-while-the-nails-held',
+    ],
+    [
+      '/blog/2026-03-02-the-man-who-came-at-night',
+      'https://morningportion.com/posts/2026-03-02-the-man-who-came-at-night',
+    ],
+    [
+      '/blog/2026-05-22-the-blood-cleanseth-now',
+      'https://morningportion.com/posts/2026-05-22-the-blood-cleanseth-now',
+    ],
+    [
+      '/blog/2026-05-22-the-blood-cleanseth-now/opengraph-image',
+      'https://morningportion.com/posts/2026-05-22-the-blood-cleanseth-now/opengraph-image',
+    ],
+    ['/daily-word', 'https://morningportion.com/archive'],
+    ['/blog', '/'],
+    ['/blog/2025-06-24-psalm-1-tale-of-two-ways', '/'],
+    ['/blog/2025-06-24-psalm-1-tale-of-two-ways/opengraph-image', '/'],
+    ['/blog/category/faith', '/'],
+    ['/blog/archive/2026/05', '/'],
+    ['/rss.xml', 'https://morningportion.com/rss.xml'],
   ]) {
     const response = await fetch(`${base}${path}`, {
       redirect: 'manual',
@@ -142,7 +156,7 @@ try {
     });
     assert.equal(response.status, 308, path);
     const location = new URL(response.headers.get('location') ?? '', base);
-    assert.equal(location.pathname, destination, path);
+    assert.equal(location.href, new URL(destination, base).href, path);
     console.log(`Worker smoke: GET ${path} -> 308 ${destination}`);
   }
   // Lightning wallets resolve brandon@saucy.tech through this document.
@@ -158,7 +172,7 @@ try {
   }
   // Share-card tags: a page-level `openGraph` replaces the layout's, so check
   // the pages that rely on the site-wide default still emit a full set.
-  for (const path of ['/', '/blog', '/daily-word', '/links']) {
+  for (const path of ['/', '/links']) {
     const html = await (
       await fetch(`${base}${path}`, { signal: AbortSignal.timeout(15_000) })
     ).text();
@@ -179,11 +193,11 @@ try {
   }
   for (const [path, contentType] of [
     ['/headshot.jpeg', 'image/jpeg'],
+    ['/audio/2026-05-08-till-he-come.mp3', 'audio/mpeg'],
     ['/images/products/morning-portion.webp', 'image/webp'],
     ['/opengraph-image', 'image/png'],
     ['/portfolio/opengraph-image', 'image/png'],
     ['/notes/opengraph-image', 'image/png'],
-    ['/blog/2026-03-04-for-god-so-loved/opengraph-image', 'image/png'],
   ]) {
     const response = await fetch(`${base}${path}`, {
       redirect: 'manual',

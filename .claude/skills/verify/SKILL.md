@@ -9,7 +9,7 @@ Tests passing is not the same as the change working. Run the real thing.
 
 - **Start:** `pnpm dev` (Next dev server). For Worker-specific behavior (middleware, CSP, bindings) use `pnpm preview`, which builds and serves the OpenNext Worker locally.
 - **Ready when:** `pnpm dev` prints `Ready` and http://localhost:3000 loads; `pnpm preview` serves http://localhost:8787.
-- **Test data:** the MDX in `src/posts/` and the data modules in `src/data/`. Lightning and subscribe routes stay inert without local env vars; never point them at real accounts. Branch previews on workers.dev share production bindings, so don't submit forms there.
+- **Test data:** the data modules in `src/data/`. Lightning and subscribe routes stay inert without local env vars; never point them at real accounts. Branch previews on workers.dev share production bindings, so don't submit forms there.
 - **Stop:** Ctrl+C the dev or preview process.
 
 ## Steps

@@ -596,7 +596,7 @@ export function getSecurityHeaders(options: { nonce?: string } = {}): Record<str
     // WebSocket and the BTC price lookup happen server-side in those routes.
     "connect-src 'self'",
 
-    // Recorded devotions (public/audio), played by DevotionAudio on their posts.
+    // Recorded devotions (public/audio), opened by their direct links.
     "media-src 'self'",
 
     // Security restrictions

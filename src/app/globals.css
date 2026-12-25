@@ -1,7 +1,5 @@
 @import 'tailwindcss';
 
-@plugin '@tailwindcss/typography';
-
 @theme {
   --font-sans: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-mono), ui-monospace, monospace;
@@ -78,9 +76,11 @@
     --surface: rgba(255, 255, 255, 0.05);
     --surface-hover: rgba(255, 255, 255, 0.09);
     --surface-border: rgba(255, 255, 255, 0.14);
+    /* Edges of form fields: at least 3:1 against the page and cards */
+    --control-border: rgba(235, 233, 228, 0.5);
     --input-bg: #fafaf9;
     --input-fg: #0c0a09;
-    --input-placeholder: rgba(28, 25, 23, 0.55);
+    --input-placeholder: #6b6966;
     --focus-ring: var(--accent);
     --status-success: #4ade80;
     --status-error: #f87171;
@@ -106,9 +106,11 @@
     --surface: rgba(255, 255, 255, 0.05);
     --surface-hover: rgba(255, 255, 255, 0.09);
     --surface-border: rgba(255, 255, 255, 0.12);
+    /* Edges of form fields: at least 3:1 against the page and cards */
+    --control-border: rgba(255, 255, 255, 0.5);
     --input-bg: #f5f5f4;
     --input-fg: #0c0a09;
-    --input-placeholder: rgba(28, 25, 23, 0.55);
+    --input-placeholder: #6b6966;
     --focus-ring: var(--accent);
     --status-success: #4ade80;
     --status-error: #f87171;
@@ -138,6 +140,7 @@
     --surface: rgba(0, 0, 0, 0.04);
     --surface-hover: rgba(0, 0, 0, 0.08);
     --surface-border: rgba(0, 0, 0, 0.14);
+    --control-border: #76736d;
     --input-bg: #ffffff;
     --input-fg: #0a0a0a;
     --input-placeholder: #6b6966;
@@ -168,23 +171,13 @@
     --surface: rgba(0, 0, 0, 0.04);
     --surface-hover: rgba(0, 0, 0, 0.08);
     --surface-border: rgba(0, 0, 0, 0.14);
+    --control-border: #66726d;
     --input-bg: #ffffff;
     --input-fg: #050f0c;
     --input-placeholder: #5c6864;
     --focus-ring: #050f0c;
     --status-success: #166534;
     --status-error: #b91c1c;
-  }
-
-  /* The post keeps prose-invert for dark mode; map its inherited text colors
-     to the existing light palette instead of leaving pale gray on paper. */
-  html[data-appearance='light'] article.prose {
-    --tw-prose-invert-body: var(--text-secondary);
-    --tw-prose-invert-lead: var(--text-secondary);
-    --tw-prose-invert-counters: var(--text-secondary);
-    --tw-prose-invert-bullets: var(--text-secondary);
-    --tw-prose-invert-captions: var(--text-secondary);
-    --tw-prose-invert-code: var(--text-primary);
   }
 
   @media (prefers-contrast: more) {
@@ -241,6 +234,11 @@
     background-color: var(--background);
     color: var(--text-primary);
     min-height: 100vh;
+  }
+
+  /* Tabbing backwards must not leave focus hidden under the sticky section index. */
+  main :is(a, button, summary, input, textarea):not(nav *) {
+    scroll-margin-top: 4rem;
   }
 }
 
@@ -301,12 +299,12 @@
 
 /* Hide scrollbars but keep functionality */
 .no-scrollbar {
-  -ms-overflow-style: none;  /* IE and Edge */
-  scrollbar-width: none;  /* Firefox */
+  -ms-overflow-style: none; /* IE and Edge */
+  scrollbar-width: none; /* Firefox */
 }
 
 .no-scrollbar::-webkit-scrollbar {
-  display: none;  /* Chrome, Safari, Opera */
+  display: none; /* Chrome, Safari, Opera */
 }
 
 /* Every page prints as a plain black-on-white document, whichever palette is active,
@@ -348,13 +346,6 @@
     color: #000;
   }
 
-  article.prose {
-    --tw-prose-body: #000;
-    --tw-prose-counters: #333;
-    --tw-prose-bullets: #333;
-    max-width: none;
-  }
-
   /* /notes puts its (hidden) section index in a fixed first column on wide paper. */
   main .md\:grid:has(> nav) {
     display: block;
@@ -377,8 +368,7 @@
     text-decoration: none;
   }
 
-  .resume a[href^='http']:not(.resume-contact a)::after,
-  article.prose a[href^='http']::after {
+  .resume a[href^='http']:not(.resume-contact a)::after {
     content: ' (' attr(href) ')';
     font-size: 0.85em;
     overflow-wrap: anywhere;
