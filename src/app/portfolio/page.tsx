@@ -226,13 +226,24 @@ export default async function Portfolio() {
         {talks.length > 0 && (
           <section id="talks" className="w-full max-w-3xl scroll-mt-24">
             <SectionHeading label="Talks" />
-            <div className="overflow-x-auto">
+            <div
+              className="a11y-focus-ring overflow-x-auto"
+              role="region"
+              aria-label="Talks table"
+              tabIndex={0}
+            >
               <table className="w-full border-y border-(--surface-border)">
                 <thead>
                   <tr className="text-left text-(--accent) text-sm">
-                    <th className="py-3 px-4 font-semibold">Date</th>
-                    <th className="py-3 px-4 font-semibold">Title</th>
-                    <th className="py-3 px-4 font-semibold">Venue</th>
+                    <th scope="col" className="py-3 px-4 font-semibold">
+                      Date
+                    </th>
+                    <th scope="col" className="py-3 px-4 font-semibold">
+                      Title
+                    </th>
+                    <th scope="col" className="py-3 px-4 font-semibold">
+                      Venue
+                    </th>
                   </tr>
                 </thead>
                 <tbody>

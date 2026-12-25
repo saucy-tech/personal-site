@@ -17,6 +17,10 @@ export const ROUTES = [
   '/blog/2026-03-04-for-god-so-loved',
   '/support',
   '/bitcoin',
+  '/daily-word',
+  '/links',
+  '/privacy',
+  '/oura-health/privacy',
 ];
 
 export const PALETTES: { theme: SiteColorMode; appearance: AppearanceMode }[] = [

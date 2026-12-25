@@ -13,7 +13,7 @@ import { getAllPostsMeta } from '@/utils/posts';
 // Bump these when the page content changes.
 const PRIVACY_LAST_UPDATED = '2026-09-22';
 const SUPPORT_LAST_UPDATED = '2026-11-27';
-const BITCOIN_LAST_UPDATED = '2026-11-27';
+const BITCOIN_LAST_UPDATED = '2026-12-25';
 
 /** Newest of several ISO dates, which compare correctly as strings. */
 function newest(...dates: string[]): string | undefined {

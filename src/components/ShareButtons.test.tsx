@@ -7,7 +7,7 @@ describe('ShareButtons', () => {
   it('shows the X logomark, not a close icon, on the X share link', () => {
     render(<ShareButtons title="A post" url="https://example.com/blog/a-post" />);
 
-    const xLink = screen.getByRole('link', { name: 'Share on X (Twitter)' });
+    const xLink = screen.getByRole('link', { name: 'Share on X / Twitter' });
     const icon = xLink.querySelector('svg');
 
     expect(icon).toHaveAttribute('fill', 'currentColor');

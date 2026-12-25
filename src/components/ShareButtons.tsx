@@ -88,7 +88,7 @@ export default function ShareButtons({ title, url, excerpt }: ShareButtonsProps)
           target="_blank"
           rel="noopener noreferrer"
           className={cn('hidden sm:flex', pillClass)}
-          aria-label="Share on X (Twitter)"
+          aria-label="Share on X / Twitter"
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -139,6 +139,9 @@ export default function ShareButtons({ title, url, excerpt }: ShareButtonsProps)
           )}
           {copied ? 'Copied!' : 'Copy Link'}
         </button>
+        <p role="status" className="sr-only">
+          {copied ? 'Link copied to clipboard.' : ''}
+        </p>
       </div>
     </div>
   );

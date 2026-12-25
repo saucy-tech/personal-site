@@ -10,6 +10,8 @@ interface PostTableOfContentsProps {
 }
 
 function scrollToTop() {
+  // Take keyboard focus along, or the next Tab jumps back down to this button.
+  document.getElementById('main-content')?.focus({ preventScroll: true });
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
 }

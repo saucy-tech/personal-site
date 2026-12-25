@@ -48,7 +48,7 @@ export default function OuraHealthPage() {
 
         <p className="text-sm text-(--text-secondary)">
           Questions:{' '}
-          <EmailLink className="a11y-focus-ring rounded-xs text-(--accent) hover:underline" />
+          <EmailLink className="a11y-focus-ring rounded-xs text-(--accent) underline underline-offset-4" />
         </p>
       </div>
     </PageLayout>

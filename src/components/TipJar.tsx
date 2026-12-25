@@ -23,6 +23,36 @@ function getViewportSize() {
   return { width: window.innerWidth, height: window.innerHeight };
 }
 
+interface AmountRadioProps {
+  name: string;
+  checked: boolean;
+  onSelect: () => void;
+  className: string;
+  children: React.ReactNode;
+}
+
+/** A native radio stretched invisibly over its label, so arrow keys work as in any radio group. */
+function AmountRadio({ name, checked, onSelect, className, children }: AmountRadioProps) {
+  return (
+    <label
+      className={`relative block cursor-pointer rounded-md text-center transition-colors duration-200 has-focus-visible:ring-2 has-focus-visible:ring-(--focus-ring) has-focus-visible:ring-offset-2 has-focus-visible:ring-offset-(--background) ${className} ${
+        checked
+          ? 'bg-(--accent) text-(--on-accent)'
+          : 'bg-(--accent-transparent) text-(--text-primary) hover:bg-(--accent-hover)'
+      }`}
+    >
+      <input
+        type="radio"
+        name={name}
+        checked={checked}
+        onChange={onSelect}
+        className="absolute inset-0 size-full cursor-pointer opacity-0"
+      />
+      {children}
+    </label>
+  );
+}
+
 export default function TipJar({ initialMemo }: TipJarProps) {
   const [state, setState] = useState<TipJarState>('select');
   const [selectedAmount, setSelectedAmount] = useState<AmountOption>(PRESET_AMOUNTS[0]);
@@ -41,6 +71,10 @@ export default function TipJar({ initialMemo }: TipJarProps) {
   const maxPollAttempts = 80;
   const amountLabelId = useId();
   const customAmountId = useId();
+  const errorId = useId();
+  const panelRef = useRef<HTMLDivElement>(null);
+  const customInputRef = useRef<HTMLInputElement>(null);
+  const previousState = useRef<TipJarState>(state);
   const messageId = useId();
 
   const stopPolling = () => {
@@ -98,14 +132,26 @@ export default function TipJar({ initialMemo }: TipJarProps) {
     fetchRate();
   }, []);
 
+  // The button that changed the step is gone by now. Unless the reader has moved
+  // elsewhere, put focus on the new step instead of dropping it to the page.
+  useEffect(() => {
+    if (previousState.current === state) return;
+    previousState.current = state;
+    if (!document.activeElement || document.activeElement === document.body) {
+      panelRef.current?.focus({ preventScroll: true });
+    }
+  }, [state]);
+
   const handleAmountSelect = (amount: AmountOption) => {
     setSelectedAmount(amount);
+    setError('');
     if (amount !== 'custom') setCustomAmount('');
   };
 
   const handleCustomAmountChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
     if (value === '' || /^\d+$/.test(value)) {
+      setError('');
       setCustomAmount(value);
     }
   };
@@ -118,12 +164,14 @@ export default function TipJar({ initialMemo }: TipJarProps) {
   };
 
   const generateInvoice = async () => {
+    if (isGeneratingInvoice) return;
     try {
       setError('');
       setIsGeneratingInvoice(true);
       const amount = getAmount();
       if (amount <= 0) {
-        setError('Please enter a valid amount');
+        setError('Enter an amount of 1 sat or more.');
+        customInputRef.current?.focus();
         setIsGeneratingInvoice(false);
         return;
       }
@@ -170,7 +218,7 @@ export default function TipJar({ initialMemo }: TipJarProps) {
         if (data.paid) {
           stopPolling();
           setState('success');
-          setShowConfetti(true);
+          setShowConfetti(!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
           setTimeout(() => setShowConfetti(false), 5000);
         }
       } catch (err) {
@@ -213,6 +261,15 @@ export default function TipJar({ initialMemo }: TipJarProps) {
     }
   };
 
+  const amountInvalid = Boolean(error) && selectedAmount === 'custom' && getAmount() <= 0;
+
+  let statusMessage = '';
+  if (copyButtonText === 'Copied!') statusMessage = 'Invoice copied.';
+  else if (copyButtonText === 'Error') statusMessage = 'Could not copy the invoice.';
+  else if (state === 'success') statusMessage = 'Payment received. Thank you for your tip!';
+  else if (state === 'pay' && !error) statusMessage = 'Invoice ready. Waiting for payment…';
+  else if (isGeneratingInvoice) statusMessage = 'Generating invoice…';
+
   return (
     <div className="w-full max-w-md mx-auto p-6">
       {showConfetti && (
@@ -226,8 +283,12 @@ export default function TipJar({ initialMemo }: TipJarProps) {
       )}
 
       <div className="border border-(--accent-border) rounded-lg p-6">
+        {/* Always mounted, so screen readers announce each change of step. */}
+        <p role="status" className="sr-only">
+          {statusMessage}
+        </p>
         {state === 'select' && (
-          <div className="space-y-6">
+          <div ref={panelRef} tabIndex={-1} className="space-y-6 outline-hidden">
             <div>
               <p
                 id={amountLabelId}
@@ -236,57 +297,50 @@ export default function TipJar({ initialMemo }: TipJarProps) {
                 Select amount (sats)
               </p>
               <div>
-                <div
-                  className="grid grid-cols-2 gap-3"
-                  role="radiogroup"
-                  aria-labelledby={amountLabelId}
-                >
-                  {PRESET_AMOUNTS.map((amount) => (
-                    <button
-                      key={amount}
-                      type="button"
-                      role="radio"
-                      aria-checked={selectedAmount === amount}
-                      onClick={() => handleAmountSelect(amount as AmountOption)}
-                      className={`a11y-focus-ring py-2 px-4 rounded-md transition-colors duration-200 ${
-                        selectedAmount === amount
-                          ? 'bg-(--accent) text-(--on-accent)'
-                          : 'bg-(--accent-transparent) text-(--text-primary) hover:bg-(--accent-hover)'
-                      }`}
+                <div role="radiogroup" aria-labelledby={amountLabelId}>
+                  <div className="grid grid-cols-2 gap-3">
+                    {PRESET_AMOUNTS.map((amount) => (
+                      <AmountRadio
+                        key={amount}
+                        name={amountLabelId}
+                        checked={selectedAmount === amount}
+                        onSelect={() => handleAmountSelect(amount)}
+                        className="py-2 px-4"
+                      >
+                        {amount} sats
+                      </AmountRadio>
+                    ))}
+                  </div>
+                  <div className="flex items-center gap-2 mt-4">
+                    <AmountRadio
+                      name={amountLabelId}
+                      checked={selectedAmount === 'custom'}
+                      onSelect={() => handleAmountSelect('custom')}
+                      className="px-3 py-1 text-sm border border-(--accent-border)"
                     >
-                      {amount} sats
-                    </button>
-                  ))}
-                </div>
-                <div className="flex items-center gap-2 mt-4">
-                  <button
-                    type="button"
-                    onClick={() => handleAmountSelect('custom')}
-                    className={`a11y-focus-ring px-3 py-1 rounded-md text-sm border border-(--accent-border) transition-colors duration-200 ${
-                      selectedAmount === 'custom'
-                        ? 'bg-(--accent) text-(--on-accent) border-(--accent)'
-                        : 'bg-(--accent-transparent) text-(--text-primary) hover:bg-(--accent-hover)'
-                    }`}
-                  >
-                    Custom
-                  </button>
-                  {selectedAmount === 'custom' && (
-                    <>
-                      <label htmlFor={customAmountId} className="sr-only">
-                        Custom amount (sats)
-                      </label>
-                      <input
-                        id={customAmountId}
-                        type="text"
-                        inputMode="numeric"
-                        autoComplete="off"
-                        value={customAmount}
-                        onChange={handleCustomAmountChange}
-                        placeholder="Enter sats"
-                        className="a11y-focus-ring w-40 border border-(--accent-border) p-2 rounded-md bg-transparent text-(--text-primary)"
-                      />
-                    </>
-                  )}
+                      Custom
+                    </AmountRadio>
+                    {selectedAmount === 'custom' && (
+                      <>
+                        <label htmlFor={customAmountId} className="sr-only">
+                          Custom amount (sats)
+                        </label>
+                        <input
+                          ref={customInputRef}
+                          id={customAmountId}
+                          type="text"
+                          inputMode="numeric"
+                          autoComplete="off"
+                          value={customAmount}
+                          onChange={handleCustomAmountChange}
+                          aria-invalid={amountInvalid}
+                          aria-describedby={amountInvalid ? errorId : undefined}
+                          placeholder="Enter sats"
+                          className="a11y-focus-ring w-40 border border-(--control-border) p-2 rounded-md bg-transparent text-(--text-primary) placeholder:text-(--text-muted)"
+                        />
+                      </>
+                    )}
+                  </div>
                 </div>
                 {selectedAmount !== 'custom' && usdRate !== null && getAmount() > 0 && (
                   <p className="mt-2 text-sm text-(--text-secondary)">
@@ -314,15 +368,15 @@ export default function TipJar({ initialMemo }: TipJarProps) {
                 onChange={(e) => setMessage(e.target.value)}
                 rows={2}
                 placeholder="Add a note"
-                className="a11y-focus-ring w-full border border-(--accent-border) p-2 rounded-md bg-transparent text-(--text-primary)"
+                className="a11y-focus-ring w-full border border-(--control-border) p-2 rounded-md bg-transparent text-(--text-primary) placeholder:text-(--text-muted)"
               />
             </div>
 
             <button
               type="button"
               onClick={generateInvoice}
-              disabled={isGeneratingInvoice}
-              className="a11y-focus-ring w-full py-2 rounded-md transition-colors duration-200 bg-(--accent) text-(--on-accent) disabled:opacity-50"
+              aria-disabled={isGeneratingInvoice}
+              className="a11y-focus-ring w-full py-2 rounded-md transition-colors duration-200 bg-(--accent) text-(--on-accent) aria-disabled:opacity-50"
             >
               {isGeneratingInvoice ? 'Generating...' : 'Tip me'}
             </button>
@@ -330,15 +384,26 @@ export default function TipJar({ initialMemo }: TipJarProps) {
         )}
 
         {state === 'pay' && (
-          <div className="text-center space-y-4">
+          <div
+            ref={panelRef}
+            tabIndex={-1}
+            role="group"
+            aria-label="Lightning invoice"
+            className="text-center space-y-4 outline-hidden"
+          >
             <div className="mb-4 flex justify-center">
               {/* White quiet zone keeps the code scannable on dark and tinted backgrounds */}
               <div className="rounded-md bg-white p-3">
-                <QRCode value={invoice} size={200} />
+                <QRCode
+                  value={invoice}
+                  size={200}
+                  role="img"
+                  aria-label="QR code for this Lightning invoice"
+                />
               </div>
             </div>
             {!error && (
-              <p role="status" className="text-sm text-(--text-secondary)">
+              <p aria-hidden="true" className="text-sm text-(--text-secondary)">
                 Waiting for payment…
               </p>
             )}
@@ -365,7 +430,7 @@ export default function TipJar({ initialMemo }: TipJarProps) {
         )}
 
         {state === 'success' && (
-          <div className="text-center space-y-4">
+          <div ref={panelRef} tabIndex={-1} className="text-center space-y-4 outline-hidden">
             <p className="text-(--accent) text-lg font-semibold">Thank you for your tip!</p>
             <button
               type="button"
@@ -380,6 +445,7 @@ export default function TipJar({ initialMemo }: TipJarProps) {
         {/* Shared by select (invoice request failed) and pay (polling timed out) */}
         {error && state !== 'success' && (
           <p
+            id={errorId}
             role="alert"
             className={`mt-4 text-sm text-(--status-error) ${state === 'pay' ? 'text-center' : ''}`}
           >
