@@ -25,7 +25,6 @@
     "src/components/Profile.test.tsx",
     "src/data/field-notes.test.ts",
     "src/utils/logger.test.ts",
-    "src/utils/posts.test.ts",
     "src/utils/security.test.ts"
   ]
 }

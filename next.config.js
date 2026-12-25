@@ -33,12 +33,10 @@ const nextConfig = {
         permanent: true,
       },
       { source: '/daily-word', destination: 'https://morningportion.com/archive', permanent: true },
-      // Retired blog index surfaces; posts stay at /blog/[slug].
-      { source: '/blog/category/:category', destination: '/blog', permanent: true },
-      { source: '/blog/tag/:tag', destination: '/blog', permanent: true },
-      { source: '/blog/series', destination: '/blog', permanent: true },
-      { source: '/blog/series/:series', destination: '/blog', permanent: true },
-      { source: '/blog/archive/:year/:month', destination: '/blog', permanent: true },
+      // The blog is gone. These come after the devotion redirects above, which must win.
+      { source: '/blog', destination: '/', permanent: true },
+      { source: '/blog/:path*', destination: '/', permanent: true },
+      { source: '/rss.xml', destination: 'https://morningportion.com/rss.xml', permanent: true },
     ];
   },
   // Security headers (CSP, X-Frame-Options, etc.) are set by src/middleware.ts

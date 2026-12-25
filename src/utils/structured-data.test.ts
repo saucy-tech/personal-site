@@ -1,8 +1,8 @@
-import { getPostJsonLd, getProfilePageJsonLd, getSiteJsonLd } from '@/utils/structured-data';
+import { getProfilePageJsonLd, getSiteJsonLd } from '@/utils/structured-data';
 import { SITE_URL, absoluteUrl } from '@/utils/constants';
 
 describe('structured data helpers', () => {
-  it('adds SearchAction to the website graph node', () => {
+  it('describes the person and the website', () => {
     const jsonLd = getSiteJsonLd({
       authorName: 'Brandon Sauceda',
       authorImagePath: '/headshot.jpeg',
@@ -14,11 +14,6 @@ describe('structured data helpers', () => {
 
     const websiteNode = jsonLd['@graph'].find((node) => node['@type'] === 'WebSite');
     expect(websiteNode).toBeDefined();
-    expect(websiteNode?.potentialAction).toEqual({
-      '@type': 'SearchAction',
-      target: absoluteUrl('/blog?q={search_term_string}'),
-      'query-input': 'required name=search_term_string',
-    });
   });
 
   it('builds ProfilePage JSON-LD with a Person mainEntity', () => {
@@ -57,47 +52,5 @@ describe('structured data helpers', () => {
     });
 
     expect(jsonLd).not.toHaveProperty('dateModified');
-  });
-
-  it('includes breadcrumb list for blog posts', () => {
-    const jsonLd = getPostJsonLd({
-      slug: '2026-04-24-death-hath-no-more-dominion',
-      title: 'Death Hath No More Dominion',
-      excerpt: 'A short reflection about resurrection hope and confidence in Christ.',
-      date: '2026-04-24',
-      category: 'biblical-reflection',
-      tags: ['faith', 'hope'],
-      imageUrl:
-        'https://www.brandonssite.com/blog/2026-04-24-death-hath-no-more-dominion/opengraph-image',
-      authorName: 'Brandon Sauceda',
-    });
-
-    expect(jsonLd['@type']).toBe('BlogPosting');
-    expect(jsonLd.publisher).toMatchObject({
-      logo: { url: absoluteUrl('/icons/saucy-tech-512.png') },
-    });
-    expect(jsonLd.breadcrumb).toEqual({
-      '@type': 'BreadcrumbList',
-      itemListElement: [
-        {
-          '@type': 'ListItem',
-          position: 1,
-          name: 'Home',
-          item: absoluteUrl('/'),
-        },
-        {
-          '@type': 'ListItem',
-          position: 2,
-          name: 'Blog',
-          item: absoluteUrl('/blog'),
-        },
-        {
-          '@type': 'ListItem',
-          position: 3,
-          name: 'Death Hath No More Dominion',
-          item: absoluteUrl('/blog/2026-04-24-death-hath-no-more-dominion'),
-        },
-      ],
-    });
   });
 });

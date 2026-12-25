@@ -13,8 +13,6 @@ export const ROUTES = [
   '/notes',
   '/resume',
   '/about',
-  '/blog',
-  '/blog/2025-06-24-psalm-1-tale-of-two-ways',
   '/support',
   '/bitcoin',
   '/links',

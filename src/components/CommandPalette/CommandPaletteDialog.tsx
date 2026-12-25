@@ -12,7 +12,7 @@ export type CommandPaletteDialogProps = {
   onClose: () => void;
 };
 
-/** Modal search over pages, projects, notes, posts and theme switches. Open while mounted. */
+/** Modal search over pages, projects, notes and theme switches. Open while mounted. */
 export default function CommandPaletteDialog({ onClose }: CommandPaletteDialogProps) {
   const router = useRouter();
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -126,7 +126,7 @@ export default function CommandPaletteDialog({ onClose }: CommandPaletteDialogPr
             autoCapitalize="off"
             spellCheck={false}
             enterKeyHint="go"
-            placeholder="Pages, projects, notes, posts…"
+            placeholder="Pages, projects, notes…"
             value={query}
             onChange={(event) => {
               setQuery(event.target.value);

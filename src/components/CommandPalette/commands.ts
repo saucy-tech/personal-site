@@ -1,11 +1,10 @@
 import { getFooterNavItems } from '@/config/site-nav';
 import { fieldNotesSections } from '@/data/field-notes';
-import { postsIndex } from '@/data/posts-index';
 import { projects } from '@/data/projects';
 import { fieldNoteAnchor } from '@/utils/field-note-anchor';
 import { applyAppearance, applyTheme } from '@/utils/theme';
 
-export type CommandGroup = 'Pages' | 'Projects' | 'Notes' | 'Posts' | 'Theme';
+export type CommandGroup = 'Pages' | 'Projects' | 'Notes' | 'Theme';
 
 export type Command = {
   id: string;
@@ -18,9 +17,12 @@ export type Command = {
 const root = () => document.documentElement;
 
 export const commands: Command[] = [
-  ...[{ href: '/', label: 'Home' }, ...getFooterNavItems(), { href: '/blog', label: 'Blog' }].map(
-    ({ href, label }): Command => ({ id: `page:${href}`, group: 'Pages', label, href })
-  ),
+  ...[{ href: '/', label: 'Home' }, ...getFooterNavItems()].map(({ href, label }): Command => ({
+    id: `page:${href}`,
+    group: 'Pages',
+    label,
+    href,
+  })),
   {
     id: 'theme:light',
     group: 'Theme',
@@ -69,12 +71,6 @@ export const commands: Command[] = [
       href: `/notes#${fieldNoteAnchor(item.title)}`,
     }))
   ),
-  ...postsIndex.map(({ slug, title }): Command => ({
-    id: `post:${slug}`,
-    group: 'Posts',
-    label: title,
-    href: `/blog/${slug}`,
-  })),
 ];
 
 /** Groups listed before anything is typed; the rest are too long to browse here. */
