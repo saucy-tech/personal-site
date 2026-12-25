@@ -135,9 +135,34 @@ describe('TipJar', () => {
     expect(screen.getByRole('radiogroup', { name: 'Select amount (sats)' })).toBeInTheDocument();
     expect(screen.getByLabelText('Message (optional)')).toHaveValue('Thanks!');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Custom' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Custom' }));
     const customAmount = screen.getByLabelText('Custom amount (sats)');
     expect(customAmount.tagName).toBe('INPUT');
     expect(customAmount).toHaveAttribute('inputmode', 'numeric');
+  });
+
+  it('ties an empty custom amount to its error and moves focus there', async () => {
+    await renderTipJar();
+    fireEvent.click(screen.getByRole('radio', { name: 'Custom' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Tip me' }));
+
+    const customAmount = screen.getByLabelText('Custom amount (sats)');
+    expect(customAmount).toHaveFocus();
+    expect(customAmount).toBeInvalid();
+    expect(customAmount).toHaveAccessibleDescription('Enter an amount of 1 sat or more.');
+  });
+
+  it('announces a received payment and moves focus to the thank-you', async () => {
+    fetchMock = mockFetch(async () => ({ paid: true }));
+    global.fetch = fetchMock as unknown as typeof fetch;
+    await openInvoice();
+    expect(screen.getByRole('group', { name: 'Lightning invoice' })).toHaveFocus();
+
+    await act(async () => {
+      await jest.advanceTimersByTimeAsync(POLL_MS);
+    });
+
+    expect(screen.getByRole('status')).toHaveTextContent('Payment received.');
+    expect(screen.getByText('Thank you for your tip!').parentElement).toHaveFocus();
   });
 });

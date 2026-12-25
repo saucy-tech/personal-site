@@ -20,16 +20,27 @@ export default function Bitcoin() {
   return (
     <PageLayout title="Why I save in Bitcoin" readingWidth>
       {/* VISUAL HOOK */}
-      <section>
+      <figure className="mx-auto w-full max-w-md">
         <Image
           src="/bitcoin-journey.png"
-          alt="Bitcoin vs. Gold – A Visual Journey"
+          alt="Six-panel cartoon of a man who starts out worried, considers gold, and ends up smiling about Bitcoin. The panel captions are listed below."
           width={1024}
           height={1536}
           sizes="(min-width: 480px) 448px, 100vw"
-          className="mx-auto mb-6 h-auto w-full max-w-md rounded-sm border border-(--surface-border)"
+          className="mb-4 h-auto w-full rounded-sm border border-(--surface-border)"
         />
-      </section>
+        {/* The captions are part of the picture, so repeat them as real text. */}
+        <figcaption className="text-sm leading-relaxed text-(--text-secondary)">
+          <ol className="list-inside list-decimal space-y-1">
+            <li>Realizing there&apos;s a big problem</li>
+            <li>Understanding the root cause</li>
+            <li>Considering the previous solution: gold</li>
+            <li>Understanding the limitations of gold</li>
+            <li>Understanding how Bitcoin works</li>
+            <li>Realizing that Bitcoin solves the problem better than gold</li>
+          </ol>
+        </figcaption>
+      </figure>
 
       {/* PERSONAL STORY */}
       <section>

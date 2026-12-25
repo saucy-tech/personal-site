@@ -66,7 +66,8 @@ export default function OuraHealthTermsPage() {
           <h2 className="text-xl font-semibold">Contact</h2>
           <p className="leading-relaxed text-(--text-secondary)">
             Questions about these terms can be sent to{' '}
-            <EmailLink className="text-(--accent) hover:underline" />.
+            <EmailLink className="a11y-focus-ring rounded-xs text-(--accent) underline underline-offset-4" />
+            .
           </p>
         </section>
       </article>

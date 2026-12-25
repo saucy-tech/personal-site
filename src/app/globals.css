@@ -78,9 +78,11 @@
     --surface: rgba(255, 255, 255, 0.05);
     --surface-hover: rgba(255, 255, 255, 0.09);
     --surface-border: rgba(255, 255, 255, 0.14);
+    /* Edges of form fields: at least 3:1 against the page and cards */
+    --control-border: rgba(235, 233, 228, 0.5);
     --input-bg: #fafaf9;
     --input-fg: #0c0a09;
-    --input-placeholder: rgba(28, 25, 23, 0.55);
+    --input-placeholder: #6b6966;
     --focus-ring: var(--accent);
     --status-success: #4ade80;
     --status-error: #f87171;
@@ -106,9 +108,11 @@
     --surface: rgba(255, 255, 255, 0.05);
     --surface-hover: rgba(255, 255, 255, 0.09);
     --surface-border: rgba(255, 255, 255, 0.12);
+    /* Edges of form fields: at least 3:1 against the page and cards */
+    --control-border: rgba(255, 255, 255, 0.5);
     --input-bg: #f5f5f4;
     --input-fg: #0c0a09;
-    --input-placeholder: rgba(28, 25, 23, 0.55);
+    --input-placeholder: #6b6966;
     --focus-ring: var(--accent);
     --status-success: #4ade80;
     --status-error: #f87171;
@@ -138,6 +142,7 @@
     --surface: rgba(0, 0, 0, 0.04);
     --surface-hover: rgba(0, 0, 0, 0.08);
     --surface-border: rgba(0, 0, 0, 0.14);
+    --control-border: #76736d;
     --input-bg: #ffffff;
     --input-fg: #0a0a0a;
     --input-placeholder: #6b6966;
@@ -168,6 +173,7 @@
     --surface: rgba(0, 0, 0, 0.04);
     --surface-hover: rgba(0, 0, 0, 0.08);
     --surface-border: rgba(0, 0, 0, 0.14);
+    --control-border: #66726d;
     --input-bg: #ffffff;
     --input-fg: #050f0c;
     --input-placeholder: #5c6864;
@@ -241,6 +247,11 @@
     background-color: var(--background);
     color: var(--text-primary);
     min-height: 100vh;
+  }
+
+  /* Tabbing backwards must not leave focus hidden under the sticky section index. */
+  main :is(a, button, summary, input, textarea):not(nav *) {
+    scroll-margin-top: 4rem;
   }
 }
 

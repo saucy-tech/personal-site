@@ -12,6 +12,7 @@ export default function SubscribeForm() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (status === 'loading') return;
     if (!email.trim()) {
       setValidationError('Enter your email address.');
       setStatus('idle');
@@ -81,12 +82,12 @@ export default function SubscribeForm() {
           if (validationError) setValidationError(null);
           if (status !== 'idle') setStatus('idle');
         }}
-        className="a11y-focus-ring w-full rounded-sm border-2 border-(--surface-border) bg-(--input-bg) p-3 text-(--input-fg) placeholder:text-(--input-placeholder) shadow-xs transition focus:border-(--accent)"
+        className="a11y-focus-ring w-full rounded-sm border-2 border-(--control-border) bg-(--input-bg) p-3 text-(--input-fg) placeholder:text-(--input-placeholder) shadow-xs transition focus:border-(--accent)"
       />
       <button
         type="submit"
-        disabled={status === 'loading'}
-        className="a11y-focus-ring w-full rounded-sm bg-(--accent) px-4 py-2 font-medium text-(--on-accent) shadow-xs transition disabled:opacity-60"
+        aria-disabled={status === 'loading'}
+        className="a11y-focus-ring w-full rounded-sm bg-(--accent) px-4 py-2 font-medium text-(--on-accent) shadow-xs transition aria-disabled:opacity-60"
       >
         {status === 'loading' ? 'Subscribing…' : 'Subscribe'}
       </button>

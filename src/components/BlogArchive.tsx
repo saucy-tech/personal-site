@@ -179,7 +179,7 @@ export default function BlogArchive({ posts }: BlogArchiveProps) {
               // Commit before a click lands: a late URL write would cancel that navigation.
               onBlur={(event) => commitQuery(event.target.value)}
               placeholder="Search titles, excerpts, tags, or series"
-              className="a11y-focus-ring w-full rounded-sm border border-(--surface-border) bg-(--background) py-3 pl-10 pr-4 text-sm text-(--text-primary) transition focus:border-(--accent)"
+              className="a11y-focus-ring w-full rounded-sm border border-(--control-border) bg-(--background) py-3 pl-10 pr-4 text-sm text-(--text-primary) placeholder:text-(--text-muted) transition focus:border-(--accent)"
             />
           </label>
 
