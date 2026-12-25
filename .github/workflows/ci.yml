@@ -43,12 +43,12 @@ jobs:
       - name: Install and quality gate (scripts/check.sh)
         run: sh scripts/check.sh
 
-      - name: Type check & build
-        run: pnpm build
-        env:
-          NEXT_PUBLIC_APP_URL: https://example.com
-
-      - name: Cloudflare Worker request smoke
+      # `pnpm test:worker` runs `pnpm build` (gen:posts + next build, which
+      # type-checks the app) inside the OpenNext build, bundles the Worker and
+      # smoke-tests requests against it. A separate `pnpm build` step used to
+      # build the same app a second time before this; the Browser QA and
+      # Lighthouse jobs still exercise the plain `pnpm build` on every PR.
+      - name: Type check, build & Worker request smoke
         run: pnpm test:worker
         env:
           NEXT_PUBLIC_APP_URL: https://example.com
