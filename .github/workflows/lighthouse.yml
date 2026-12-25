@@ -5,6 +5,13 @@ on:
     branches: [main]
   workflow_dispatch:
 
+concurrency:
+  # A newer push to the same branch supersedes the older run, so cancel it
+  # instead of finishing work that will be discarded. This check is advisory,
+  # and the newest commit is the one that matters anyway.
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   lhci:
     name: Lighthouse
