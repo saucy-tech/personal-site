@@ -23,7 +23,7 @@ describe('posts utilities', () => {
   });
 
   it('loads and sorts post metadata from the repo content', async () => {
-    jest.useFakeTimers().setSystemTime(new Date('2026-04-04T16:00:00.000Z'));
+    jest.useFakeTimers().setSystemTime(new Date('2025-06-07T16:00:00.000Z'));
 
     const posts = getAllPostsMeta();
     const allPosts = getAllPostsMeta({ includeFuture: true });
@@ -32,8 +32,12 @@ describe('posts utilities', () => {
     expect(allPosts.length).toBeGreaterThanOrEqual(posts.length);
     expect(posts[0]?.date >= posts[posts.length - 1]!.date).toBe(true);
     expect(posts[0]?.category in POST_CATEGORIES).toBe(true);
-    expect(posts.some((post) => post.slug === '2026-04-05-he-is-not-here')).toBe(false);
-    expect(allPosts.some((post) => post.slug === '2026-04-05-he-is-not-here')).toBe(true);
+    expect(
+      posts.some((post) => post.slug === '2025-06-08-pentecost-sunday-day-changed-everything')
+    ).toBe(false);
+    expect(
+      allPosts.some((post) => post.slug === '2025-06-08-pentecost-sunday-day-changed-everything')
+    ).toBe(true);
 
     const firstPost = await getPostBySlug(posts[0]!.slug);
     expect(firstPost).not.toBeNull();
@@ -44,21 +48,17 @@ describe('posts utilities', () => {
     expect(firstPost?.headings.length).toBeGreaterThanOrEqual(0);
   });
 
-  it('categorizes the recent March Daily Word posts correctly', async () => {
-    const marchDailyWordSlugs = [
-      '2026-03-18-the-word-that-mattered-most',
-      '2026-03-23-the-seed-in-your-hand-is-enough',
-      '2026-03-24-she-almost-didnt-go',
-      '2026-03-25-only-believe',
-      '2026-03-26-the-faith-you-stopped-needing',
-      '2026-03-27-before-the-tree-appears',
+  it('categorizes the biblical reflections correctly', async () => {
+    const reflectionSlugs = [
+      '2025-06-08-pentecost-sunday-day-changed-everything',
+      '2025-06-24-psalm-1-tale-of-two-ways',
     ];
 
-    for (const slug of marchDailyWordSlugs) {
+    for (const slug of reflectionSlugs) {
       const post = await getPostBySlug(slug);
       expect(post).not.toBeNull();
-      expect(post?.category).toBe('daily-word');
-      expect(post?.categoryLabel).toBe('Daily Word');
+      expect(post?.category).toBe('biblical-reflection');
+      expect(post?.categoryLabel).toBe('Biblical Reflection');
     }
   });
 
@@ -80,12 +80,16 @@ describe('posts utilities', () => {
   });
 
   it('does not load future-dated posts without an explicit override', async () => {
-    jest.useFakeTimers().setSystemTime(new Date('2026-04-04T16:00:00.000Z'));
+    jest.useFakeTimers().setSystemTime(new Date('2025-06-07T16:00:00.000Z'));
 
-    await expect(getPostBySlug('2026-04-05-he-is-not-here')).resolves.toBeNull();
+    await expect(
+      getPostBySlug('2025-06-08-pentecost-sunday-day-changed-everything')
+    ).resolves.toBeNull();
 
-    const futurePost = await getPostBySlug('2026-04-05-he-is-not-here', { includeFuture: true });
-    expect(futurePost?.slug).toBe('2026-04-05-he-is-not-here');
+    const futurePost = await getPostBySlug('2025-06-08-pentecost-sunday-day-changed-everything', {
+      includeFuture: true,
+    });
+    expect(futurePost?.slug).toBe('2025-06-08-pentecost-sunday-day-changed-everything');
   });
 
   it('serves build-compiled HTML for every post', async () => {

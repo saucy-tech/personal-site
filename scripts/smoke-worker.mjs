@@ -78,7 +78,7 @@ try {
     ['/about', 200, 'About'],
     ['/notes', 200, 'Notes'],
     ['/blog', 200, 'Articles'],
-    ['/blog/2026-03-04-for-god-so-loved', 200, 'For God So Loved'],
+    ['/blog/2025-06-24-psalm-1-tale-of-two-ways', 200, 'The Tale of Two Ways'],
     ['/resume', 200, 'Résumé'],
     ['/bitcoin', 200, 'Why I save in Bitcoin'],
     ['/support', 200, 'Support Me'],
@@ -129,7 +129,23 @@ try {
     ['/notebook', '/notes'],
     ['/state-of-ai', '/notes'],
     ['/projects', '/portfolio'],
-    ['/blog/2026-05-19-mercy-while-the-nails-held', '/blog/2026-05-18-mercy-while-the-nails-held'],
+    [
+      '/blog/2026-05-19-mercy-while-the-nails-held',
+      'https://morningportion.com/posts/2026-05-18-mercy-while-the-nails-held',
+    ],
+    [
+      '/blog/2026-03-02-the-man-who-came-at-night',
+      'https://morningportion.com/posts/2026-03-02-the-man-who-came-at-night',
+    ],
+    [
+      '/blog/2026-05-22-the-blood-cleanseth-now',
+      'https://morningportion.com/posts/2026-05-22-the-blood-cleanseth-now',
+    ],
+    [
+      '/blog/2026-05-22-the-blood-cleanseth-now/opengraph-image',
+      'https://morningportion.com/posts/2026-05-22-the-blood-cleanseth-now/opengraph-image',
+    ],
+    ['/daily-word', 'https://morningportion.com/archive'],
     ['/blog/category/faith', '/blog'],
     ['/blog/tag/grace', '/blog'],
     ['/blog/series', '/blog'],
@@ -142,7 +158,7 @@ try {
     });
     assert.equal(response.status, 308, path);
     const location = new URL(response.headers.get('location') ?? '', base);
-    assert.equal(location.pathname, destination, path);
+    assert.equal(location.href, new URL(destination, base).href, path);
     console.log(`Worker smoke: GET ${path} -> 308 ${destination}`);
   }
   // Lightning wallets resolve brandon@saucy.tech through this document.
@@ -158,7 +174,7 @@ try {
   }
   // Share-card tags: a page-level `openGraph` replaces the layout's, so check
   // the pages that rely on the site-wide default still emit a full set.
-  for (const path of ['/', '/blog', '/daily-word', '/links']) {
+  for (const path of ['/', '/blog', '/links']) {
     const html = await (
       await fetch(`${base}${path}`, { signal: AbortSignal.timeout(15_000) })
     ).text();
@@ -183,7 +199,7 @@ try {
     ['/opengraph-image', 'image/png'],
     ['/portfolio/opengraph-image', 'image/png'],
     ['/notes/opengraph-image', 'image/png'],
-    ['/blog/2026-03-04-for-god-so-loved/opengraph-image', 'image/png'],
+    ['/blog/2025-06-24-psalm-1-tale-of-two-ways/opengraph-image', 'image/png'],
   ]) {
     const response = await fetch(`${base}${path}`, {
       redirect: 'manual',

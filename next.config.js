@@ -18,9 +18,21 @@ const nextConfig = {
       { source: '/projects', destination: '/portfolio', permanent: true },
       {
         source: '/blog/2026-05-19-mercy-while-the-nails-held',
-        destination: '/blog/2026-05-18-mercy-while-the-nails-held',
+        destination: 'https://morningportion.com/posts/2026-05-18-mercy-while-the-nails-held',
         permanent: true,
       },
+      // The daily devotions (March to May 2026) moved to morningportion.com under the same slugs.
+      {
+        source: '/blog/:slug(2026-0[345]-[^/]+)',
+        destination: 'https://morningportion.com/posts/:slug',
+        permanent: true,
+      },
+      {
+        source: '/blog/:slug(2026-0[345]-[^/]+)/opengraph-image',
+        destination: 'https://morningportion.com/posts/:slug/opengraph-image',
+        permanent: true,
+      },
+      { source: '/daily-word', destination: 'https://morningportion.com/archive', permanent: true },
       // Retired blog index surfaces; posts stay at /blog/[slug].
       { source: '/blog/category/:category', destination: '/blog', permanent: true },
       { source: '/blog/tag/:tag', destination: '/blog', permanent: true },

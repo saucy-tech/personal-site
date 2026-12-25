@@ -5,7 +5,6 @@ import {
   FunnelIcon,
   LightBulbIcon,
   MagnifyingGlassIcon,
-  SparklesIcon,
 } from '@heroicons/react/24/outline';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
@@ -60,8 +59,6 @@ interface BlogArchiveProps {
 
 function CategoryIcon({ category, className }: { category: PostCategory; className?: string }) {
   switch (category) {
-    case 'daily-word':
-      return <SparklesIcon aria-hidden="true" className={className} />;
     case 'biblical-reflection':
       return <BookOpenIcon aria-hidden="true" className={className} />;
     case 'essays-ideas':

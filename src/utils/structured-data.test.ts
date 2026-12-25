@@ -65,7 +65,7 @@ describe('structured data helpers', () => {
       title: 'Death Hath No More Dominion',
       excerpt: 'A short reflection about resurrection hope and confidence in Christ.',
       date: '2026-04-24',
-      category: 'daily-word',
+      category: 'biblical-reflection',
       tags: ['faith', 'hope'],
       imageUrl:
         'https://www.brandonssite.com/blog/2026-04-24-death-hath-no-more-dominion/opengraph-image',

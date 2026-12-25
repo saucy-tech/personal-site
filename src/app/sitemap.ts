@@ -38,12 +38,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 1,
     },
     {
-      url: absoluteUrl('/daily-word'),
-      lastModified: allPosts.find((post) => post.category === 'daily-word')?.date,
-      changeFrequency: 'yearly',
-      priority: 0.6,
-    },
-    {
       url: absoluteUrl('/about'),
       lastModified: aboutLastUpdated,
       changeFrequency: 'monthly',

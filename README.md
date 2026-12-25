@@ -15,8 +15,7 @@ The things I build live in different places: products on their own domains and o
 | `/` | Landing page — profile, sections, link cards |
 | `/portfolio` | Products, tools, open-source contributions, and talks (content in `src/data/projects.ts`) |
 | `/notes` | Current interests, AI tools, Bitcoin, and church; `/field-notes` redirects here |
-| `/blog` | Earlier posts retained at their original URLs, no longer promoted in site navigation |
-| `/daily-word` | Archive of weekday scripture reflections |
+| `/blog` | Earlier essays and Bible studies, no longer promoted in site navigation. The daily devotions (`/blog/2026-03…05-*` and `/daily-word`) redirect to morningportion.com |
 | `/about` | Background |
 | `/resume` | Résumé — experience, products, awards, and skills, with a PDF download (content in `src/data/resume.ts`) |
 | `/bitcoin`, `/links` | Bitcoin resources and a set of trackers and dashboards |

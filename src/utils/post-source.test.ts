@@ -16,7 +16,7 @@ describe('post source parsing', () => {
 title: "Sample"
 date: "2026-04-05"
 excerpt: "Sample excerpt"
-category: "Daily Word"
+category: "Biblical Reflection"
 ---
 
 ## First Heading
@@ -72,7 +72,7 @@ Body
 title: "Sample"
 date: "2026-04-05"
 excerpt: "Sample excerpt"
-category: "Daily Word"
+category: "Biblical Reflection"
 tags: "one, two"
 ---
 
@@ -84,7 +84,7 @@ Some words.
     const parsed = parsePostSource('sample', raw);
     expect(parsed.meta).toMatchObject({
       slug: 'sample',
-      category: 'daily-word',
+      category: 'biblical-reflection',
       tags: ['one', 'two'],
     });
     expect(parsePostSource('sample', raw.replace(/\n/g, '\r\n'))).toEqual(parsed);

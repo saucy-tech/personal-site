@@ -1,9 +1,4 @@
 export const POST_CATEGORIES = {
-  'daily-word': {
-    label: 'Daily Word',
-    description: 'Short weekday scripture reflections and devotional notes.',
-    href: '/daily-word',
-  },
   'biblical-reflection': {
     label: 'Biblical Reflection',
     description: 'Longer Bible studies, Sunday school reflections, and teaching notes.',
@@ -50,11 +45,6 @@ export interface Post extends PostMeta {
 }
 
 export const CATEGORY_ALIASES: Record<string, PostCategory> = {
-  'daily-word': 'daily-word',
-  dailyword: 'daily-word',
-  'daily word': 'daily-word',
-  devotion: 'daily-word',
-  devotional: 'daily-word',
   'biblical-reflection': 'biblical-reflection',
   biblicalreflection: 'biblical-reflection',
   'biblical reflection': 'biblical-reflection',

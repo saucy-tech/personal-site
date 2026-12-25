@@ -15,8 +15,8 @@ describe('searchCommands', () => {
     ['resume', 'Résumé'],
     ['HUBBLE', 'Hubble'],
     ['t3', 'T3 Code'],
-    ['veil tore', 'The Veil Tore From the Top'],
-    ['tore veil', 'The Veil Tore From the Top'],
+    ['types wealth', 'Five Types of Wealth'],
+    ['wealth types', 'Five Types of Wealth'],
     ['green', 'Green palette'],
   ])('puts the best match for "%s" first', (query, label) => {
     expect(labels(query)[0]).toBe(label);
@@ -27,8 +27,8 @@ describe('searchCommands', () => {
   });
 
   it('caps long groups and returns nothing for no match', () => {
-    const posts = searchCommands('the').find(({ group }) => group === 'Posts');
-    expect(posts?.commands).toHaveLength(8);
+    const notes = searchCommands('a').find(({ group }) => group === 'Notes');
+    expect(notes?.commands).toHaveLength(8);
     expect(searchCommands('zzzz')).toEqual([]);
   });
 });

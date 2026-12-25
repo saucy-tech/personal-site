@@ -5,7 +5,7 @@ describe('frontmatterSchema', () => {
     title: 'A valid title',
     date: '2026-04-05',
     excerpt: 'A valid excerpt',
-    category: 'Daily Word',
+    category: 'Biblical Reflection',
   };
 
   it('accepts a real calendar date', () => {

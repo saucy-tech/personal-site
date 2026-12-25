@@ -34,7 +34,6 @@ export default function BlogIndex() {
       key: category,
       label: details.label,
       description: details.description,
-      href: 'href' in details ? details.href : undefined,
       count: categoryPosts.length,
       latest: categoryPosts[0],
     };
@@ -52,11 +51,18 @@ export default function BlogIndex() {
         <section>
           <p className={eyebrowClass}>Writing Library</p>
           <h2 className="mt-3 max-w-2xl text-2xl font-semibold leading-tight">
-            Biblical reflections, daily devotions, and essays with room to browse.
+            Biblical reflections and essays with room to browse.
           </h2>
           <p className="mt-4 max-w-2xl text-base leading-relaxed text-(--text-secondary)">
             Search by topic, filter by category, or jump into the newest post without digging
-            through an archive.
+            through an archive. The daily devotions now live at{' '}
+            <a
+              href="https://morningportion.com"
+              className="a11y-focus-ring rounded-xs text-(--accent) underline underline-offset-4 transition hover:text-(--text-primary)"
+            >
+              morningportion.com
+            </a>
+            .
           </p>
 
           <div className="mt-6 flex flex-wrap gap-3">
@@ -109,7 +115,7 @@ export default function BlogIndex() {
         )}
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid gap-4 lg:grid-cols-2">
         {categoryCards.map((category) => (
           <section
             key={category.key}
@@ -126,21 +132,6 @@ export default function BlogIndex() {
               {category.description}
             </p>
             <div className="mt-4 flex flex-col items-start gap-2">
-              {category.key === 'daily-word' && (
-                <a
-                  href="https://morningportion.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={linkClass}
-                >
-                  Read new entries at morningportion.com →
-                </a>
-              )}
-              {category.href && (
-                <Link href={category.href} className={linkClass}>
-                  Browse the archive →
-                </Link>
-              )}
               {category.latest && (
                 <Link href={`/blog/${category.latest.slug}`} className={linkClass}>
                   Latest: {category.latest.title}

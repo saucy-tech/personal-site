@@ -7,7 +7,7 @@ describe('sitemap', () => {
 
     expect(blogEntries.length).toBeGreaterThan(0);
     expect(
-      blogEntries.some((entry) => entry.url.endsWith('/blog/2026-04-03-power-for-a-purpose'))
+      blogEntries.some((entry) => entry.url.endsWith('/blog/2025-06-24-psalm-1-tale-of-two-ways'))
     ).toBe(true);
   });
 

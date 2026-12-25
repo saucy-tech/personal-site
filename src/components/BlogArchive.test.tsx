@@ -26,8 +26,8 @@ const post = (slug: string, title: string, overrides: Partial<PostMeta> = {}): P
   title,
   date: '2026-03-02',
   excerpt: '',
-  category: 'daily-word',
-  categoryLabel: 'Daily Word',
+  category: 'biblical-reflection',
+  categoryLabel: 'Biblical Reflection',
   categoryDescription: '',
   tags: [],
   readingTimeMinutes: 2,
@@ -98,11 +98,11 @@ describe('BlogArchive', () => {
   });
 
   it('reads filters from the URL and follows outside navigation', () => {
-    originalReplaceState(null, '', '/blog?q=light&category=daily-word');
+    originalReplaceState(null, '', '/blog?q=light&category=biblical-reflection');
     render(<BlogArchive posts={posts} />);
 
     expect(screen.getByRole('searchbox')).toHaveValue('light');
-    expect(screen.getByRole('button', { name: /Daily Word/ })).toHaveAttribute(
+    expect(screen.getByRole('button', { name: /Biblical Reflection/ })).toHaveAttribute(
       'aria-pressed',
       'true'
     );
