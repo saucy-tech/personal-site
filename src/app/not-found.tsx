@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 
 import LinkCard from '@/components/LinkCard';
@@ -5,10 +6,12 @@ import PageLayout from '@/components/PageLayout';
 import { getSiteNavItems } from '@/config/site-nav';
 import { projects } from '@/data/projects';
 
+export const metadata: Metadata = { title: 'Page not found' };
+
 // not-found.tsx gets no params, so the path comes from the x-pathname header set in middleware.
 export default async function NotFound() {
   const pathname = (await headers()).get('x-pathname') ?? '';
-  const devotionMoved = pathname.startsWith('/blog/') || pathname.startsWith('/daily-word');
+  const devotionMoved = pathname.startsWith('/daily-word');
   const featured = projects.flatMap((project) => {
     const [link] = project.links;
     return project.featured && link ? [{ ...project, href: link.href }] : [];
@@ -29,7 +32,10 @@ export default async function NotFound() {
       {devotionMoved && (
         <p className="leading-relaxed">
           The daily devotion series moved to{' '}
-          <a href="https://morningportion.com" className="text-(--accent) hover:underline">
+          <a
+            href="https://morningportion.com"
+            className="a11y-focus-ring rounded-xs text-(--accent) underline underline-offset-4"
+          >
             morningportion.com
           </a>
           .

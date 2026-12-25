@@ -15,8 +15,6 @@ The things I build live in different places: products on their own domains and o
 | `/` | Landing page — profile, sections, link cards |
 | `/portfolio` | Products, tools, open-source contributions, and talks (content in `src/data/projects.ts`) |
 | `/notes` | Current interests, AI tools, Bitcoin, and church; `/field-notes` redirects here |
-| `/blog` | Earlier posts retained at their original URLs, no longer promoted in site navigation |
-| `/daily-word` | Archive of weekday scripture reflections |
 | `/about` | Background |
 | `/resume` | Résumé — experience, products, awards, and skills, with a PDF download (content in `src/data/resume.ts`) |
 | `/bitcoin`, `/links` | Bitcoin resources and a set of trackers and dashboards |
@@ -24,7 +22,7 @@ The things I build live in different places: products on their own domains and o
 | `/privacy` | How the site handles email subscriptions, preferences, and technical data |
 | `/oura-health` | Disclosure page for a private Oura health-data integration, plus its privacy and terms pages |
 
-API routes under `src/app/api/`: BTC price proxy, Lightning invoice and LNURL-pay callback, email subscribe, webmention receiver, and a CSP violation report sink. RSS at `src/app/rss.xml`, sitemap at `src/app/sitemap.ts`.
+API routes under `src/app/api/`: BTC price proxy, Lightning invoice and LNURL-pay callback, email subscribe, webmention receiver, and a CSP violation report sink. Sitemap at `src/app/sitemap.ts`. The former blog redirects in `next.config.js`: devotions and the RSS feed to morningportion.com, everything else to `/`.
 
 ## Run it
 
@@ -44,17 +42,10 @@ Open http://localhost:3000. No environment variables are needed for the site to 
 ## Stack
 
 - **Framework** — Next.js 16 (App Router, Turbopack), React 19, TypeScript 6
-- **Styling** — Tailwind CSS 4 with `@tailwindcss/typography`; dark mode via a theme toggle
-- **Content** — MDX files in `src/posts/`, frontmatter parsed by `gray-matter`, rendered through a remark/rehype pipeline (`remark-gfm`, `rehype-slug`, `rehype-autolink-headings`)
+- **Styling** — Tailwind CSS 4; dark mode via a theme toggle
 - **Payments** — Lightning via the Alby SDK over Nostr Wallet Connect
 - **Testing** — Jest and React Testing Library
 - **Hosting** — Cloudflare Workers via the [OpenNext adapter](https://opennext.js.org/cloudflare)
-
-## Content pipeline
-
-Posts are not rendered at request time. `pnpm gen:posts` runs `scripts/generate-posts-data.ts`, which reads every MDX file in `src/posts/`, converts it to HTML through remark/rehype, and writes `src/utils/posts-data.generated.ts`. `pnpm build` runs that first, so the generated module is always in step with the MDX. Edit the MDX, not the generated file.
-
-`src/posts/` is an archive. New devotions are authored in the `the-morning-portion` repo; posts here are left as-is unless there is a reason to change them.
 
 ## Quality gate
 
@@ -63,9 +54,6 @@ Posts are not rendered at request time. `pnpm gen:posts` runs `scripts/generate-
 ```
 pnpm lint
 pnpm test
-pnpm content:validate      # post frontmatter: title and excerpt length, tag hygiene
-pnpm content:check-links   # internal /blog links and referenced images exist
-pnpm content:check-images  # alt text present, local images resolve, size limits
 pnpm security:drift        # production CSP has not regressed
 ```
 
@@ -109,9 +97,9 @@ That branch used to key on `VERCEL`/`VERCEL_ENV`, which do not exist on Cloudfla
 
 Verify with `curl -sI https://saucy.tech | grep -i content-security-policy`, or `pnpm preview` and the same curl against http://localhost:8787.
 
-### Devotion broadcast
+### Devotions
 
-Merging a post does not email anyone, and this repo no longer sends Daily Word email. Devotion authoring and the Kit broadcast moved to `the-morning-portion`; the archive's manual broadcast and correction workflows and their `KIT_API_KEY` Actions secret were removed on 2026-10-24. `pnpm broadcast` remains a local manual fallback that creates a draft from the latest post by frontmatter date, using `CONVERTKIT_API_KEY` (a Kit v4 key) and `NEXT_PUBLIC_APP_URL` from your local env.
+Devotions, their emails and their podcast live in the `the-morning-portion` repo. The recordings in `public/audio/` are the only copies of two episodes, kept at their original URLs.
 
 ### Résumé PDF
 
@@ -136,7 +124,7 @@ LNURL_METADATA_DESC=
 NEXT_PUBLIC_APP_URL=           # site URL, used for OpenGraph and absolute links
 SITE_URL=                      # optional canonical override
 
-CONVERTKIT_API_KEY=            # email subscription and the `pnpm broadcast` fallback
+CONVERTKIT_API_KEY=            # email subscription
 CONVERTKIT_FORM_ID=
 
 UPSTASH_REDIS_REST_URL=        # optional distributed rate limiting

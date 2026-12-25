@@ -27,7 +27,7 @@ What each directive still allows, and why:
 | `img-src`                       | `'self' data: blob:`           | All images are same-origin, including the `/notes` icons in `public/icons/tools/`.                                                                                                 |
 | `font-src`                      | `'self' data:`                 | `next/font` self-hosts fonts under `/_next/static`.                                                                                                                                |
 | `connect-src`                   | `'self'`                       | The tip jar calls `/api/btcusd` and `/api/invoice`; the subscribe form calls `/api/subscribe`. `next dev` HMR (`ws://127.0.0.1:<port>`) is same-origin too.                        |
-| `media-src`                     | `'self'`                       | Devotion audio in `public/audio/` (e.g. `/blog/2026-05-08-till-he-come`).                                                                                                          |
+| `media-src`                     | `'self'`                       | Devotion audio in `public/audio/`, opened by direct link.                                                                                                          |
 | `worker-src`                    | `'none'`                       | No page starts a web or service worker. The canvas animations that needed `blob:` workers are gone, and so is `child-src`.                                                         |
 
 Notes:

@@ -1,6 +1,3 @@
-import fs from 'fs';
-import path from 'path';
-
 import { commands, searchCommands } from './commands';
 
 const labels = (query: string) =>
@@ -15,8 +12,8 @@ describe('searchCommands', () => {
     ['resume', 'Résumé'],
     ['HUBBLE', 'Hubble'],
     ['t3', 'T3 Code'],
-    ['veil tore', 'The Veil Tore From the Top'],
-    ['tore veil', 'The Veil Tore From the Top'],
+    ['morning portion', 'The Morning Portion'],
+    ['portion morning', 'The Morning Portion'],
     ['green', 'Green palette'],
   ])('puts the best match for "%s" first', (query, label) => {
     expect(labels(query)[0]).toBe(label);
@@ -27,8 +24,8 @@ describe('searchCommands', () => {
   });
 
   it('caps long groups and returns nothing for no match', () => {
-    const posts = searchCommands('the').find(({ group }) => group === 'Posts');
-    expect(posts?.commands).toHaveLength(8);
+    const notes = searchCommands('a').find(({ group }) => group === 'Notes');
+    expect(notes?.commands).toHaveLength(8);
     expect(searchCommands('zzzz')).toEqual([]);
   });
 });
@@ -39,11 +36,5 @@ describe('commands', () => {
     expect(new Set(ids).size).toBe(ids.length);
     const hrefs = commands.flatMap((command) => ('href' in command ? [command.href] : []));
     expect(new Set(hrefs).size).toBe(hrefs.length);
-  });
-
-  it('never pulls the generated post bodies into the client bundle', () => {
-    for (const file of ['commands.ts', 'CommandPaletteDialog.tsx', 'index.tsx']) {
-      expect(fs.readFileSync(path.join(__dirname, file), 'utf8')).not.toMatch(/@\/utils\/posts/);
-    }
   });
 });

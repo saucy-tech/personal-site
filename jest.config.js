@@ -18,10 +18,7 @@ const customJestConfig = {
 
 module.exports = async () => {
   const config = await createJestConfig(customJestConfig)();
-  // github-slugger@2 is ESM-only; allow Jest to transform it (pnpm-aware path).
-  config.transformIgnorePatterns = [
-    'node_modules/(?!\\.pnpm/github-slugger|github-slugger/)',
-    '^.+\\.module\\.(css|sass|scss)$',
-  ];
+  // With next/jest's default patterns, next/image cannot find its custom loader in tests.
+  config.transformIgnorePatterns = ['/node_modules/', '^.+\\.module\\.(css|sass|scss)$'];
   return config;
 };
