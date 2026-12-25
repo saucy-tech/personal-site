@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: 'Page not found' };
 // not-found.tsx gets no params, so the path comes from the x-pathname header set in middleware.
 export default async function NotFound() {
   const pathname = (await headers()).get('x-pathname') ?? '';
-  const devotionMoved = pathname.startsWith('/blog/') || pathname.startsWith('/daily-word');
+  const devotionMoved = pathname.startsWith('/daily-word');
   const featured = projects.flatMap((project) => {
     const [link] = project.links;
     return project.featured && link ? [{ ...project, href: link.href }] : [];

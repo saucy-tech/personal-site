@@ -16,7 +16,7 @@ interface NotesSectionIndexProps {
 /**
  * Sticky section index. Renders as a horizontal chip row pinned to the top and,
  * in the `rail` layout, as a left rail from `md` up. Highlights the section
- * currently in view (same IntersectionObserver recipe as PostTableOfContents),
+ * currently in view,
  * keeps the active or focused chip scrolled into view, and fades the right edge
  * while more chips sit off-screen.
  */

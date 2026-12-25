@@ -1,7 +1,5 @@
 @import 'tailwindcss';
 
-@plugin '@tailwindcss/typography';
-
 @theme {
   --font-sans: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-mono), ui-monospace, monospace;
@@ -182,17 +180,6 @@
     --status-error: #b91c1c;
   }
 
-  /* The post keeps prose-invert for dark mode; map its inherited text colors
-     to the existing light palette instead of leaving pale gray on paper. */
-  html[data-appearance='light'] article.prose {
-    --tw-prose-invert-body: var(--text-secondary);
-    --tw-prose-invert-lead: var(--text-secondary);
-    --tw-prose-invert-counters: var(--text-secondary);
-    --tw-prose-invert-bullets: var(--text-secondary);
-    --tw-prose-invert-captions: var(--text-secondary);
-    --tw-prose-invert-code: var(--text-primary);
-  }
-
   @media (prefers-contrast: more) {
     html[data-appearance='light']:not([data-theme='green']) {
       --text-secondary: #1c1b1a;
@@ -312,12 +299,12 @@
 
 /* Hide scrollbars but keep functionality */
 .no-scrollbar {
-  -ms-overflow-style: none;  /* IE and Edge */
-  scrollbar-width: none;  /* Firefox */
+  -ms-overflow-style: none; /* IE and Edge */
+  scrollbar-width: none; /* Firefox */
 }
 
 .no-scrollbar::-webkit-scrollbar {
-  display: none;  /* Chrome, Safari, Opera */
+  display: none; /* Chrome, Safari, Opera */
 }
 
 /* Every page prints as a plain black-on-white document, whichever palette is active,
@@ -359,13 +346,6 @@
     color: #000;
   }
 
-  article.prose {
-    --tw-prose-body: #000;
-    --tw-prose-counters: #333;
-    --tw-prose-bullets: #333;
-    max-width: none;
-  }
-
   /* /notes puts its (hidden) section index in a fixed first column on wide paper. */
   main .md\:grid:has(> nav) {
     display: block;
@@ -388,8 +368,7 @@
     text-decoration: none;
   }
 
-  .resume a[href^='http']:not(.resume-contact a)::after,
-  article.prose a[href^='http']::after {
+  .resume a[href^='http']:not(.resume-contact a)::after {
     content: ' (' attr(href) ')';
     font-size: 0.85em;
     overflow-wrap: anywhere;
