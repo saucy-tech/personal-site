@@ -3,7 +3,7 @@
  * Edit here to update copy. Bump `projectsLastUpdated` when you revise.
  */
 
-export const projectsLastUpdated = '2026-11-27';
+export const projectsLastUpdated = '2026-12-26';
 
 export type ProjectGroup = 'apps' | 'tools' | 'open-source' | 'client-work' | 'track-record';
 
@@ -248,18 +248,6 @@ export const projects: Project[] = [
     blurb:
       'Contributor to the Plebnet website, building site features and content for the broader Lightning Network community.',
     links: [{ href: 'https://github.com/plebnet-dev/website', label: 'GitHub Repo' }],
-  },
-
-  // --- Client Work ---
-  {
-    id: 'lawncare-site',
-    group: 'client-work',
-    title: 'Lawn Care Site',
-    status: 'launched',
-    tags: ['Next.js', 'TypeScript', 'Tailwind CSS', 'Cloudflare Workers'],
-    blurb:
-      'A sample client build: conversion-focused marketing site for a local lawn mowing business. Quote-request lead capture, bill pay through hosted Stripe checkout, LocalBusiness SEO schema, and one config file for all business details. Deployed on Cloudflare Workers.',
-    links: [{ href: 'https://lawncare-site.brandonsauceda.workers.dev', label: 'Live Demo' }],
   },
 
   // --- Track Record ---
