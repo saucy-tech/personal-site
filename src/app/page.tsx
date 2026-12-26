@@ -72,7 +72,7 @@ export default function Home() {
         <div className="space-y-6">
           <Profile {...profileData} />
           <p className="max-w-2xl text-center text-base leading-relaxed text-pretty text-(--text-secondary) sm:text-left">
-            Software engineer. I build my own products and take on a few client projects each year.
+            Software engineer. I build and run my own products.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3 sm:justify-start">
             <div className="flex flex-wrap items-center justify-center gap-3">
@@ -249,13 +249,6 @@ export default function Home() {
                 title="Portfolio"
                 href="/portfolio"
                 meta="Products, public-sector systems, open source, and résumé"
-              />
-              <LinkCard
-                headingLevel="h3"
-                key="work-with-me"
-                title="Client work"
-                href="/about#work-with-me"
-                meta="Web apps and focused product builds"
               />
               <LinkCard
                 headingLevel="h3"

@@ -41,7 +41,7 @@ export const metadata: Metadata = pageMetadata({
   ownCardAlt: `${portfolioAbout.headline}, ${portfolioAbout.title}`,
 });
 
-const GROUP_ORDER: ProjectGroup[] = ['apps', 'tools', 'open-source', 'client-work', 'track-record'];
+const GROUP_ORDER: ProjectGroup[] = ['apps', 'tools', 'open-source', 'track-record'];
 
 // Link buttons: one solid primary action, outlined secondary actions. Both carry
 // a border so mixed rows line up.
