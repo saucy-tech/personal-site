@@ -10,7 +10,7 @@ import { pageMetadata } from '@/utils/open-graph';
 export const metadata: Metadata = pageMetadata({
   title: 'About',
   description:
-    'Brandon Sauceda is an IT Applications and GIS Manager and software engineer in Georgia building his own software products, plus a few client projects a year.',
+    'Brandon Sauceda is an IT Applications and GIS Manager and software engineer in Georgia building his own software products.',
   path: '/about',
   type: 'profile',
 });
@@ -47,9 +47,9 @@ export default function About() {
         <p className="text-base leading-relaxed text-(--text-secondary)">{about.trackRecord}</p>
       </section>
 
-      <section id="work-with-me" className="scroll-mt-24 space-y-4">
-        <h2 className="text-2xl font-semibold">{about.workWithMe.heading}</h2>
-        <p className="text-base leading-relaxed text-(--text-secondary)">{about.workWithMe.body}</p>
+      <section id="contact" className="scroll-mt-24 space-y-4">
+        <h2 className="text-2xl font-semibold">{about.contact.heading}</h2>
+        <p className="text-base leading-relaxed text-(--text-secondary)">{about.contact.body}</p>
         <EmailLink
           fallback="Email me"
           className="a11y-focus-ring inline-block rounded-sm bg-(--accent) px-4 py-2 text-(--on-accent) transition hover:bg-(--accent-dark)"

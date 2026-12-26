@@ -5,7 +5,7 @@
 
 export const projectsLastUpdated = '2026-12-26';
 
-export type ProjectGroup = 'apps' | 'tools' | 'open-source' | 'client-work' | 'track-record';
+export type ProjectGroup = 'apps' | 'tools' | 'open-source' | 'track-record';
 
 export type ProjectStatus = 'launched' | 'contributor';
 
@@ -297,6 +297,5 @@ export const projectGroupLabels: Record<ProjectGroup, string> = {
   apps: 'Products',
   tools: 'Tools',
   'open-source': 'Open Source Contributions',
-  'client-work': 'Client Work',
   'track-record': 'Track Record',
 };

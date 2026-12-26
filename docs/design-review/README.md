@@ -1,6 +1,6 @@
 # Site refinements, September 22, 2026
 
-The homepage leads with four active products: The Morning Portion, Train Every Day, The Home Hive, and Health Dashboard. The shared header has three destinations: Portfolio, About, and Notes. Client work stays under About and in the footer; Support stays in the footer. The Notes page combines current tools with Bitcoin and church links.
+The homepage leads with four active products: The Morning Portion, Train Every Day, The Home Hive, and Health Dashboard. The shared header has three destinations: Portfolio, About, and Notes. Contact stays under About and in the footer; Support stays in the footer. The Notes page combines current tools with Bitcoin and church links.
 
 Writing, RSS, and the homepage newsletter invitation are no longer promoted. Existing article URLs remain available for inbound links. `/field-notes`, `/notebook`, and `/state-of-ai` redirect to `/notes`.
 
