@@ -49,6 +49,15 @@
       "1600": "/optimized/morning-portion-1600.95dae37015.webp"
     }
   },
+  "/images/products/sunday-school.webp": {
+    "sourceSha256": "a75eaa6d773474c041942026280739a1fe0fe08d9e929d9bf964366cd8814b76",
+    "variants": {
+      "640": "/optimized/sunday-school-640.f7edd50485.webp",
+      "960": "/optimized/sunday-school-960.e00880fab2.webp",
+      "1280": "/optimized/sunday-school-1280.666f713b81.webp",
+      "1600": "/optimized/sunday-school-1600.a140a9a02a.webp"
+    }
+  },
   "/images/products/train-every-day.webp": {
     "sourceSha256": "323c7cfc62d1604b9d7fc7cc6975aa58dd1c5cf14fead6b0e5e725579cb2c59b",
     "variants": {

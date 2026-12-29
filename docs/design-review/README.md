@@ -19,6 +19,8 @@ HomeHive was captured from `https://home-hive-demo.brandonsauceda.workers.dev` o
 
 Health Dashboard was captured from `https://health-app-demo.brandonsauceda.workers.dev` on September 22, 2026, at a 1147x676 viewport and 1.5x scale, then cropped to 1720x1014. That demo is built by `demo/build_demo.py` in health-app: the real emitter and pages run over records invented by `demo/generate_records.py`, the shared code's identifying strings are rewritten, and the build fails if a scan of the output finds a private term, email address, Access domain, or account id. Progress photos are drawn silhouettes. No iCloud records, private dashboard output, photos, or production API were read or copied. It replaces the earlier Fitness Journal screenshot.
 
+Sunday School was captured from `https://sunday-school-demo.brandonsauceda.workers.dev/26FALL/02-OneSheepMissing.html` on December 29, 2026, in light mode at the same viewport, scale, and crop. The page identifies the lesson as a sample written for the public demo. No licensed curriculum or private site was opened.
+
 ## Verification
 
 `pnpm check` passed: lint, TypeScript, 21 Jest suites / 135 tests. Production build, internal-link hygiene, image hygiene, and security drift checks passed. Existing warnings remain on older posts. Browser checks confirmed the three-link header, all four loaded product images, no horizontal overflow at desktop or 390 CSS pixels, and the old Notes URL redirect. The existing CI smoke test now covers Notes navigation rather than the removed homepage signup. No newsletter or payment action was submitted.
