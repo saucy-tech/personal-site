@@ -13,7 +13,7 @@ The things I build live in different places: products on their own domains and o
 | Route | What it is |
 |---|---|
 | `/` | Landing page — profile, sections, link cards |
-| `/portfolio` | Products, tools, open-source contributions, and talks (content in `src/data/projects.ts`) |
+| `/portfolio` | Products, open-source contributions, and talks (content in `src/data/projects.ts`) |
 | `/notes` | Current interests, AI tools, Bitcoin, and church; `/field-notes` redirects here |
 | `/about` | Background |
 | `/resume` | Résumé — experience, products, awards, and skills, with a PDF download (content in `src/data/resume.ts`) |
