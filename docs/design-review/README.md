@@ -13,11 +13,11 @@ Current screenshots from the local production build:
 
 ## Product preview sources
 
-Morning Portion and Train Every Day were captured from their public sites on September 22, 2026. Only the sanitized public workout demo was used.
+Morning Portion was captured from its public site on September 22, 2026. Train Every Day was captured from `https://train-every-day-demo.brandonsauceda.workers.dev` on December 29, 2026, with the viewport, scale, and crop described under Health Dashboard. Only the sanitized public workout demo was used.
 
-HomeHive was captured from `https://home-hive-demo.brandonsauceda.workers.dev` on the same date. The page identifies its sample week, class, child, and lesson plan as invented. No private family app was opened.
+HomeHive was captured from `https://home-hive-demo.brandonsauceda.workers.dev` on December 29, 2026, with the same settings. The page identifies its sample week, class, child, and lesson plan as invented. No private family app was opened.
 
-Health Dashboard was captured from `https://health-app-demo.brandonsauceda.workers.dev` on September 22, 2026, at a 1147x676 viewport and 1.5x scale, then cropped to 1720x1014. That demo is built by `demo/build_demo.py` in health-app: the real emitter and pages run over records invented by `demo/generate_records.py`, the shared code's identifying strings are rewritten, and the build fails if a scan of the output finds a private term, email address, Access domain, or account id. Progress photos are drawn silhouettes. No iCloud records, private dashboard output, photos, or production API were read or copied. It replaces the earlier Fitness Journal screenshot.
+Health Dashboard was captured from `https://health-app-demo.brandonsauceda.workers.dev` on December 29, 2026, in light mode at a 1147x676 viewport and 1.5x scale, then cropped to 1720x1014. That demo is built by `demo/build_demo.py` in health-app: the real emitter and pages run over records invented by `demo/generate_records.py`, the shared code's identifying strings are rewritten, and the build fails if a scan of the output finds a private term, email address, Access domain, or account id. Progress photos are drawn silhouettes. No iCloud records, private dashboard output, photos, or production API were read or copied. It replaces the earlier Fitness Journal screenshot.
 
 Sunday School was captured from `https://sunday-school-demo.brandonsauceda.workers.dev/26FALL/02-OneSheepMissing.html` on December 29, 2026, in light mode at the same viewport, scale, and crop. The page identifies the lesson as a sample written for the public demo. No licensed curriculum or private site was opened.
 

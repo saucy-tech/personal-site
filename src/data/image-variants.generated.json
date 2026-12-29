@@ -23,21 +23,21 @@
     }
   },
   "/images/products/health-dashboard.webp": {
-    "sourceSha256": "f5f2ad9af3997e8c956c063378000d13de6bb40b79afe160c88422366350b469",
+    "sourceSha256": "2c81108924af2c4573301a4f7c01b7af7b3a261c206c96569045551e402ef6f2",
     "variants": {
-      "640": "/optimized/health-dashboard-640.bd31c17ac2.webp",
-      "960": "/optimized/health-dashboard-960.6465ac44f9.webp",
-      "1280": "/optimized/health-dashboard-1280.91e433cdae.webp",
-      "1600": "/optimized/health-dashboard-1600.8f2b760605.webp"
+      "640": "/optimized/health-dashboard-640.584013e2b4.webp",
+      "960": "/optimized/health-dashboard-960.3214067107.webp",
+      "1280": "/optimized/health-dashboard-1280.526844157b.webp",
+      "1600": "/optimized/health-dashboard-1600.771ea0c98e.webp"
     }
   },
   "/images/products/home-hive.webp": {
-    "sourceSha256": "409e70e58ce4773a08d0d88dae608ecd7031fc7cbe214f519ed25b4e4759a85f",
+    "sourceSha256": "8fa7e5099fd23da3fc6ebeb6f945ca2e48df011095b4779e9a45598b2d7a5f9d",
     "variants": {
-      "640": "/optimized/home-hive-640.efe48d97c9.webp",
-      "960": "/optimized/home-hive-960.78a029f180.webp",
-      "1280": "/optimized/home-hive-1280.327d1adc8d.webp",
-      "1600": "/optimized/home-hive-1600.f3771f6b1f.webp"
+      "640": "/optimized/home-hive-640.1e0fec73bd.webp",
+      "960": "/optimized/home-hive-960.387e136a8c.webp",
+      "1280": "/optimized/home-hive-1280.9bdb8755a8.webp",
+      "1600": "/optimized/home-hive-1600.b1da4ffaff.webp"
     }
   },
   "/images/products/morning-portion.webp": {
@@ -59,12 +59,12 @@
     }
   },
   "/images/products/train-every-day.webp": {
-    "sourceSha256": "323c7cfc62d1604b9d7fc7cc6975aa58dd1c5cf14fead6b0e5e725579cb2c59b",
+    "sourceSha256": "21212ea0331053d3365dd457beef5ff382411188628f8ea881a958bd7809156e",
     "variants": {
-      "640": "/optimized/train-every-day-640.8f3afafc31.webp",
-      "960": "/optimized/train-every-day-960.177b8fdb58.webp",
-      "1280": "/optimized/train-every-day-1280.1120d07674.webp",
-      "1600": "/optimized/train-every-day-1600.6bfb9fc148.webp"
+      "640": "/optimized/train-every-day-640.9a5fc66bf8.webp",
+      "960": "/optimized/train-every-day-960.d12ef29081.webp",
+      "1280": "/optimized/train-every-day-1280.45264c1e59.webp",
+      "1600": "/optimized/train-every-day-1600.d50c37bf29.webp"
     }
   }
 }
