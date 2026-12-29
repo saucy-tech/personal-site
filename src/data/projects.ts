@@ -116,10 +116,7 @@ export const projects: Project[] = [
     tags: ['Vanilla JS', 'PWA', 'Cloudflare Workers', 'KV', 'Cloudflare Access'],
     blurb:
       'The weekly preschool lesson plan, folded into the evening a family is already having. Preschool rooms are mixed-age, so every activity carries two levels: count to 11 for the class, and count to 20 and backwards for a kid past that. Seven games alongside it, every prompt spoken aloud so a pre-reader can play alone. Cloudflare Worker and KV behind Access, a PWA with no framework or build step, and a week is one JSON file. The real app is private; the demo carries an invented week.',
-    links: [
-      { href: 'https://home-hive-demo.brandonsauceda.workers.dev', label: 'Open the demo' },
-      { href: 'https://github.com/saucy-tech/home-hive-demo', label: 'Demo repo' },
-    ],
+    links: [{ href: 'https://home-hive-demo.brandonsauceda.workers.dev', label: 'Open the demo' }],
   },
   {
     id: 'health-dashboard',
@@ -145,6 +142,12 @@ export const projects: Project[] = [
     id: 'sunday-school',
     summary:
       'The lesson app I teach from on an iPad. Lessons work offline and export as standalone files. The public demo contains original sample lessons.',
+    preview: {
+      src: '/images/products/sunday-school.webp',
+      alt: 'Sunday School demo lesson, One Sheep Missing, with section buttons, a color key for say, do, ask, and hook, and a 30-second prep card.',
+      width: 1720,
+      height: 1014,
+    },
     group: 'apps',
     title: 'Sunday School',
     status: 'launched',
