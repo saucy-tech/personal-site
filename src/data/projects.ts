@@ -84,7 +84,7 @@ export const projects: Project[] = [
       'The workout logger I use at the gym. It keeps working without a signal. Try the public demo with sample data.',
     preview: {
       src: '/images/products/train-every-day.webp',
-      alt: 'Train Every Day demo showing resistance, cardio, and mobility logging.',
+      alt: 'Train Every Day demo log for a sample day, with weekly resistance and cardio progress and a logged 30-minute walk.',
       width: 1720,
       height: 1014,
     },
@@ -106,7 +106,7 @@ export const projects: Project[] = [
       'Preschool learning folded into family evenings, with weekly activities and games a child can play independently. The demo uses an invented week.',
     preview: {
       src: '/images/products/home-hive.webp',
-      alt: 'The Home Hive public demo with an invented weather lesson and evening activities.',
+      alt: 'The Home Hive public demo with a topic picker, Learn, Play, and Map tabs, and an invented weather lesson for the week.',
       width: 1720,
       height: 1014,
     },
@@ -115,7 +115,7 @@ export const projects: Project[] = [
     status: 'launched',
     tags: ['Vanilla JS', 'PWA', 'Cloudflare Workers', 'KV', 'Cloudflare Access'],
     blurb:
-      'The weekly preschool lesson plan, folded into the evening a family is already having. Preschool rooms are mixed-age, so every activity carries two levels: count to 11 for the class, and count to 20 and backwards for a kid past that. Seven games alongside it, every prompt spoken aloud so a pre-reader can play alone. Cloudflare Worker and KV behind Access, a PWA with no framework or build step, and a week is one JSON file. The real app is private; the demo carries an invented week.',
+      'The weekly preschool lesson plan, folded into the evening a family is already having. Preschool rooms are mixed-age, so every activity carries two levels: count to 11 for the class, and count to 20 and backwards for a kid past that. Eight games alongside it, every prompt spoken aloud so a pre-reader can play alone. Cloudflare Worker and KV behind Access, a PWA with no framework or build step, and a week is one JSON file. The real app is private; the demo carries an invented week.',
     links: [{ href: 'https://home-hive-demo.brandonsauceda.workers.dev', label: 'Open the demo' }],
   },
   {
@@ -127,13 +127,13 @@ export const projects: Project[] = [
       'The dashboard I use to run my own care: weight, medication, labs, training, and a weekly review. The public demo uses an invented person.',
     preview: {
       src: '/images/products/health-dashboard.webp',
-      alt: 'Health Dashboard demo home showing an invented weight journey toward a goal and links to the tracker, journal, and labs.',
+      alt: 'Health Dashboard demo home with an invented person’s weight inside a maintenance range, an overdue task, the next dose date, and pens on hand.',
       width: 1720,
       height: 1014,
     },
     tags: ['JavaScript', 'Python', 'Cloudflare Workers', 'KV', 'D1', 'Cloudflare Access'],
     blurb:
-      'The dashboard I use to run my own care. A Python emitter reads the raw exports (scale, nutrition, training log, dose ledger, lab results) and turns them into one data file checked against a JSON schema before anything ships. The pages render from that file: a weight journey toward a goal, a GLP-1 tracker with a modeled drug level and dose calendar, a fitness journal with body-composition trends and progress photos, lab trends, and a weekly review. It runs as a Cloudflare Worker behind Access, with Web Push reminders on dose night. The live app holds my own records, so the demo runs the same emitter and pages over an invented person: generated measurements, a made-up clinic, and drawn silhouettes in place of photos.',
+      'The dashboard I use to run my own care. A Python emitter reads the raw exports (scale, nutrition, training log, dose ledger, lab results) and turns them into one data file checked against a JSON schema before anything ships. The pages render from that file: a home page with a weight maintenance range, a GLP-1 tracker with a modeled drug level and dose calendar, a fitness journal with body-composition trends and progress photos, lab trends, and a weekly review. It runs as a Cloudflare Worker behind Access, with Web Push reminders on dose night. The live app holds my own records, so the demo runs the same emitter and pages over an invented person: generated measurements, a made-up clinic, and drawn silhouettes in place of photos.',
     links: [
       { href: 'https://health-app-demo.brandonsauceda.workers.dev/', label: 'Open the demo' },
     ],
