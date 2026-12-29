@@ -119,7 +119,9 @@ export default function NotesSectionIndex({ sections, layout = 'rail' }: NotesSe
         ref={listRef}
         className={cn(
           // scroll-pe keeps chips revealed by scrollIntoView clear of the fade.
-          'no-scrollbar flex scroll-pe-10 gap-2 overflow-x-auto',
+          // overflow-x-auto also clips vertically; the padding (offset by the margin)
+          // keeps chip borders off that edge, where fractional display scaling cuts them.
+          'no-scrollbar -my-0.5 flex scroll-pe-10 gap-2 overflow-x-auto py-0.5',
           canScrollRight &&
             (isRail
               ? 'max-md:[mask-image:linear-gradient(to_left,transparent,#000_2.5rem)]'
