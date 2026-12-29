@@ -1,11 +1,11 @@
 /**
- * Portfolio data (`/portfolio`): products, tools, OSS contributions, and talks.
+ * Portfolio data (`/portfolio`): products, OSS contributions, and talks.
  * Edit here to update copy. Bump `projectsLastUpdated` when you revise.
  */
 
-export const projectsLastUpdated = '2026-12-26';
+export const projectsLastUpdated = '2026-12-29';
 
-export type ProjectGroup = 'apps' | 'tools' | 'open-source' | 'track-record';
+export type ProjectGroup = 'apps' | 'open-source' | 'track-record';
 
 export type ProjectStatus = 'launched' | 'contributor';
 
@@ -159,30 +159,6 @@ export const projects: Project[] = [
     ],
   },
 
-  // --- Tools ---
-  {
-    id: 'field-manual',
-    group: 'tools',
-    title: 'Field Manual',
-    status: 'launched',
-    tags: ['Claude Code', 'AI agents', 'Open Source'],
-    blurb:
-      'An open-source Claude Code skill that turns a project into a single HTML file that acts as your UI for the agent: researched decision sections, an owner-badged task board, copy-prompt chips for delegating any task to a fresh session, and a status-sync loop so you and the agent share state through one file. No server, no database, no extension.',
-    links: [{ href: 'https://github.com/saucy-tech/field-manual', label: 'GitHub Repo' }],
-  },
-  {
-    id: 'work-time-visualizer',
-    group: 'tools',
-    title: 'Work Time Visualizer',
-    status: 'launched',
-    tags: ['Rust', 'Win32', 'Windows'],
-    blurb:
-      'A lightweight Windows taskbar widget built in Rust using the Win32 API. Daily and weekly work-time progress as colored block bars, refreshed every 15 seconds. Configurable hours, 7 colors, registry-driven dark/light mode, weekend auto-detect, single-instance guard.',
-    links: [
-      { href: 'https://github.com/saucy-tech/work-time-visualizer-rust', label: 'GitHub Repo' },
-    ],
-  },
-
   // --- Open Source ---
   {
     id: 'hubble',
@@ -295,7 +271,6 @@ export const publications: Publication[] = [
 
 export const projectGroupLabels: Record<ProjectGroup, string> = {
   apps: 'Products',
-  tools: 'Tools',
   'open-source': 'Open Source Contributions',
   'track-record': 'Track Record',
 };
