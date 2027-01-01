@@ -22,19 +22,14 @@ describe('current notes stack', () => {
     expect(models.filter((item) => item.badge === 'daily').map((item) => item.title)).toEqual([
       'Claude Opus 5.6',
       'GPT-6.2 Sol',
-      'Claude Fable 5.2',
     ]);
-    expect(models.find((item) => item.title === 'Grok 4.7')?.badge).toBe('occasional');
     expect(models.find((item) => item.title === 'Claude Opus 5.6')?.tags).toContain('default');
     expect(models.map((item) => item.title)).toEqual([
       'Claude Opus 5.6',
       'GPT-6.2 Sol',
-      'Claude Fable 5.2',
       'Gemini 4 Neon and Gemini Helium',
-      'Muse Wonder',
-      'Grok 4.7',
+      'Muse Ember 1.1',
       'DeepSeek V4.1 Flash 1214',
-      'Qwen3.8-27B',
     ]);
     for (const title of [
       'Claude Opus 5.5',
@@ -59,8 +54,9 @@ describe('current notes stack', () => {
   it('keeps Grok Bot daily and Claude Duet and Projects occasional', () => {
     const interfaces = section('interfaces').items;
     expect(interfaces.find((item) => item.title === 'Grok Bot')?.badge).toBe('daily');
-    expect(interfaces.find((item) => item.title === 'Claude Duet')?.badge).toBe('occasional');
-    expect(interfaces.find((item) => item.title === 'Claude Projects')?.badge).toBe('occasional');
+    expect(interfaces.find((item) => item.title === 'Claude Duet and Projects')?.badge).toBe(
+      'occasional'
+    );
     expect(section('interfaces').blurb).toContain('I use Grok Bot daily');
     expect(section('interfaces').blurb).toContain(
       'started using Claude Duet and Claude Projects more'
@@ -70,8 +66,8 @@ describe('current notes stack', () => {
   it('groups assistants with interfaces rather than a separate evaluating section', () => {
     expect(section('coding-agents').items.map((item) => item.title)).toEqual([
       'Claude Code',
-      'OpenCode',
       'Codex',
+      'OpenCode',
     ]);
     expect(section('coding-agents').items.find((item) => item.title === 'Codex')?.badge).toBe(
       'daily'
@@ -79,10 +75,8 @@ describe('current notes stack', () => {
     expect(section('interfaces').items.map((item) => item.title)).toEqual([
       'T3 Code',
       'Grok Bot',
-      'Claude Duet',
-      'Claude Projects',
+      'Claude Duet and Projects',
       'Hermes Agent',
-      'Muse',
     ]);
     expect(fieldNotesSections.map((entry) => entry.id)).not.toContain('evaluating');
   });

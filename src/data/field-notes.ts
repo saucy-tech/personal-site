@@ -5,8 +5,8 @@
  * harnesses that run them inside a repo, the interfaces I drive those harnesses
  * from — plus the subscriptions, infrastructure, and utilities underneath.
  * Harness = the agent loop (Claude Code, OpenCode, and Codex); interface =
- * the surface I sit in front of (T3 Code, Grok Bot, Claude Duet, Claude
- * Projects, Hermes Agent, and Muse).
+ * the surface I sit in front of (T3 Code, Grok Bot, Claude Duet and
+ * Projects, and Hermes Agent).
  * Experiments live alongside daily tools, distinguished by their badges.
  * The point is the loop, not the chat: give context, let an agent inspect the
  * repo, make edits, run tests/checks, review the output, iterate.
@@ -74,7 +74,7 @@ export const fieldNotesSections: FieldNoteSection[] = [
     id: 'models',
     title: 'Models',
     blurb:
-      'Opus 5.6 is the main driver. GPT-6.2 Sol reviews the code, and Gemini gives me a second opinion when I need one. Fable 5.2 is also in daily use, while Muse Wonder and Grok 4.7 are occasional choices. I am trying DeepSeek V4.1 Flash through Maple AI, and Qwen3.8-27B runs locally through llama.cpp.',
+      'Opus 5.6 is the main driver. GPT-6.2 Sol reviews the code, and Gemini gives me a second opinion when I need one. Muse Ember is for chatting, and I am trying DeepSeek V4.1 Flash through Maple AI.',
     items: [
       {
         title: 'Claude Opus 5.6',
@@ -96,13 +96,6 @@ export const fieldNotesSections: FieldNoteSection[] = [
         pros: ['A reviewer from a different lab than the model that wrote the code'],
       },
       {
-        title: 'Claude Fable 5.2',
-        tags: ['anthropic', 'model'],
-        badge: 'daily',
-        homepage: 'https://www.anthropic.com',
-        note: 'Also in daily use, alongside Opus 5.6.',
-      },
-      {
         title: 'Gemini 4 Neon and Gemini Helium',
         tags: ['google', 'model', 'second opinion'],
         badge: 'occasional',
@@ -111,23 +104,11 @@ export const fieldNotesSections: FieldNoteSection[] = [
         pros: ['Another perspective outside Claude and GPT'],
       },
       {
-        title: 'Muse Wonder',
-        tags: ['meta', 'model', 'opencode'],
+        title: 'Muse Ember 1.1',
+        tags: ['meta', 'model', 'chat'],
         badge: 'occasional',
         homepage: 'https://dev.meta.ai',
-        note: 'Meta’s model, run through OpenCode. It is not a frontier coding model, but it is better than that sounds — I like how it has worked and how it responds, so it stays in the rotation for occasional use.',
-        pros: [
-          'Better than its tier suggests on real work',
-          'A response style I keep coming back to',
-        ],
-      },
-      {
-        title: 'Grok 4.7',
-        tags: ['xai', 'model'],
-        badge: 'occasional',
-        homepage: 'https://grok.com',
-        note: 'An occasional extra perspective, mainly when Grok Bot or Cursor uses it.',
-        pros: ['Another perspective outside the Claude models'],
+        note: 'Meta’s small model. I use it just to chat with, because I like how it talks.',
       },
       {
         title: 'DeepSeek V4.1 Flash 1214',
@@ -137,21 +118,13 @@ export const fieldNotesSections: FieldNoteSection[] = [
         note: 'The December update to DeepSeek’s Flash model. I use it through Maple AI rather than DeepSeek’s own API, mainly with Hermes Agent.',
         pros: ['Open weights, served by a private provider'],
       },
-      {
-        title: 'Qwen3.8-27B',
-        tags: ['qwen', 'model', 'llama.cpp', 'local'],
-        badge: 'experimenting',
-        homepage: 'https://qwen.ai',
-        note: 'The only local language model I still run. Qwen3.8-27B at Q4_K_M quantization, served by llama.cpp on the 3090.',
-        pros: ['Private and local'],
-      },
     ],
   },
   {
     id: 'coding-agents',
     title: 'Harnesses',
     blurb:
-      'The agent loop itself — the thing that takes a model, gives it tools, and lets it inspect a repo, edit, and run checks. Claude Code carries the daily work; OpenCode covers other providers and my local model. Codex handles code review. I drive them from T3 Code.',
+      'The agent loop itself — the thing that takes a model, gives it tools, and lets it inspect a repo, edit, and run checks. Claude Code carries the daily work; Codex handles code review, and OpenCode covers other providers. I drive them from T3 Code.',
     items: [
       {
         title: 'Claude Code',
@@ -162,18 +135,6 @@ export const fieldNotesSections: FieldNoteSection[] = [
         pros: ['Strong at planning and repo-shaped work', 'Holds context across longer sessions'],
       },
       {
-        title: 'OpenCode',
-        tags: ['open source', 'cli', 'coding agent'],
-        badge: 'daily',
-        homepage: 'https://opencode.ai',
-        note: 'The open-source harness, and the one I run Muse Wonder through. It is also how the local model fits the loop: OpenCode talks to llama.cpp on the RTX 3090 PC, which serves Qwen3.8-27B at Q4_K_M quantization, so the same inspect, edit, and check workflow runs against a model on my own hardware.',
-        pros: [
-          'Vendor-neutral — cloud and local models in the same loop',
-          'Runs the 3090’s Qwen3.8-27B through llama.cpp',
-        ],
-        cons: ['One more harness to keep configured next to Claude Code'],
-      },
-      {
         title: 'Codex',
         tags: ['openai', 'cli', 'coding agent'],
         badge: 'daily',
@@ -181,13 +142,22 @@ export const fieldNotesSections: FieldNoteSection[] = [
         note: 'Where GPT-6.2 Sol reviews code. I drive it through T3 Code, mostly as a second read on what Claude Code wrote.',
         pros: ['Quick to inspect a repo and review a change', 'Clean inside T3 Code'],
       },
+      {
+        title: 'OpenCode',
+        tags: ['open source', 'cli', 'coding agent'],
+        badge: 'occasional',
+        homepage: 'https://opencode.ai',
+        note: 'The open-source harness, for models that Claude Code and Codex do not run. I drive it from T3 Code like the others.',
+        pros: ['Vendor-neutral, so I can try models from other providers'],
+        cons: ['One more harness to keep configured next to Claude Code'],
+      },
     ],
   },
   {
     id: 'interfaces',
     title: 'Interfaces',
     blurb:
-      'T3 Code is my main coding interface, and its MCP servers let the others work on my machines. I use Grok Bot daily and have started using Claude Duet and Claude Projects more. Hermes Agent and Muse are experiments.',
+      'T3 Code is my main coding interface, and its MCP servers let the others work on my machines. I use Grok Bot daily and have started using Claude Duet and Claude Projects more. Hermes Agent is an experiment.',
     items: [
       {
         title: 'T3 Code',
@@ -210,25 +180,17 @@ export const fieldNotesSections: FieldNoteSection[] = [
         pros: ['Keeps working without my machine on', 'Dispatches Cursor cloud agents'],
       },
       {
-        title: 'Claude Duet',
-        tags: ['anthropic', 'personal agent', 'app'],
+        title: 'Claude Duet and Projects',
+        tags: ['anthropic', 'personal agent', 'desktop', 'web'],
         badge: 'occasional',
         homepage: 'https://claude.com/product/claude-duet',
         icon: '/icons/tools/claude-duet.svg',
-        note: 'An assistant I have started using more. An ongoing thread with Claude that can work in connected apps, keep going while I am away, and come back when it needs my attention or approval. T3 Code’s MCP gives it a way to run work on my machines.',
+        note: 'Two parts of Claude’s desktop and web apps that I have started using more, together. Duet is an ongoing thread that works in my connected apps and comes back when it needs my attention or approval. Projects splits bigger work into several threads. Both run work on my machines through T3 Code’s MCP.',
         link: { href: 'https://claude.com/product/claude-duet', label: 'Claude Duet' },
         pros: [
           'Carries over my Claude memory, skills, and connected apps',
-          'Keeps working on its own cloud computer',
+          'Keeps working while I am away',
         ],
-      },
-      {
-        title: 'Claude Projects',
-        tags: ['anthropic', 'desktop', 'web'],
-        badge: 'occasional',
-        homepage: 'https://claude.ai',
-        note: 'The redesigned Projects in Claude’s desktop and web apps, where one chat can split work into several threads. I use it with Duet, and it reaches my machines through T3 Code’s MCP.',
-        pros: ['Several threads of work under one project'],
       },
       {
         title: 'Hermes Agent',
@@ -237,15 +199,6 @@ export const fieldNotesSections: FieldNoteSection[] = [
         homepage: 'https://hermesagent.com',
         note: 'Nous Research’s open-source agent. I have installed it again and am experimenting with it, running DeepSeek V4.1 Flash 1214 through the Maple AI API.',
         pros: ['Open source, and I choose the model provider'],
-      },
-      {
-        title: 'Muse',
-        tags: ['meta', 'personal agent'],
-        badge: 'experimenting',
-        homepage: 'https://muse.ai',
-        note: 'Meta’s personal agent. Another interface I am experimenting with alongside Grok Bot and Claude Duet.',
-        pros: ['Another personal assistant to compare against Grok Bot and Duet'],
-        cons: ['Too new to have an opinion yet'],
       },
     ],
   },
@@ -261,7 +214,7 @@ export const fieldNotesSections: FieldNoteSection[] = [
         badge: 'daily',
         homepage: 'https://x.com',
         marks: ['x', 'grok', 'cursor', 'grok-bot'],
-        note: 'SpaceXSI’s bundle of Grok, Cursor, and X, on the Super tier at $100/mo. I am a heavy Grok Bot and Grok user, with occasional Cursor use on the same plan.',
+        note: 'SpaceXSI’s bundle of Grok, Cursor, and X, on the Super tier at $100/mo. I mostly use it for Grok Bot, with occasional Cursor use on the same plan.',
         pros: [
           'One plan covers Grok, Grok Bot, Cursor, and X',
           'Replaces what used to be three separate subscriptions',
@@ -306,7 +259,7 @@ export const fieldNotesSections: FieldNoteSection[] = [
     id: 'infrastructure',
     title: 'Infrastructure',
     blurb:
-      'Where the work and the sites actually live — the Mac, the home GPU PC, the always-on VPS, my Git server, hosting, and DNS.',
+      'Where the work and the sites actually live — the Mac, the always-on VPS, my Git server, hosting, and DNS.',
     items: [
       {
         title: 'M1 MacBook Pro',
@@ -315,7 +268,6 @@ export const fieldNotesSections: FieldNoteSection[] = [
         homepage: 'https://www.apple.com',
         note: 'Where the work actually happens. Not an AI tool, but the machine the harnesses edit on and the checks run against, and the default over the VPS for nearly everything. Still plenty of headroom for the whole stack of CLIs, editors, and a browser at once.',
         pros: ['Handles the full local toolchain comfortably', 'Quiet, cool, and always ready'],
-        cons: ['Local model inference runs on the 3090 PC instead'],
       },
       {
         title: 'Hostinger VPS',
@@ -357,18 +309,6 @@ export const fieldNotesSections: FieldNoteSection[] = [
         cons: [
           'The Workers runtime is not Node, so some npm packages need a compatibility flag or a swap',
         ],
-      },
-      {
-        title: 'RTX 3090 PC',
-        tags: ['nvidia', '24 GB VRAM', 'llama.cpp', 'hardware'],
-        badge: 'occasional',
-        homepage: 'https://www.nvidia.com',
-        note: 'My Windows desktop with a 24 GB RTX 3090. It runs llama.cpp serving Qwen3.8-27B at Q4_K_M quantization over Tailscale so the Mac can use the local model without giving up laptop memory.',
-        pros: [
-          '24 GB of VRAM handles 30B open-weight models comfortably',
-          'Shared with the Mac over Tailscale',
-        ],
-        cons: ['Only on when I need local inference or gaming'],
       },
     ],
   },
