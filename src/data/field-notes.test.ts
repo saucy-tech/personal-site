@@ -20,19 +20,24 @@ describe('current notes stack', () => {
   it('keeps daily models distinct from occasional use and experiments', () => {
     const models = section('models').items;
     expect(models.filter((item) => item.badge === 'daily').map((item) => item.title)).toEqual([
-      'Claude Opus 5.5',
-      'Claude Fable 5.2',
+      'Claude Opus 5.6',
+      'GPT-6.2 Sol',
     ]);
-    expect(models.find((item) => item.title === 'Grok 4.7')?.badge).toBe('occasional');
-    expect(models.find((item) => item.title === 'Claude Opus 5.5')?.tags).toContain('default');
+    expect(models.find((item) => item.title === 'Claude Opus 5.6')?.tags).toContain('default');
     expect(models.map((item) => item.title)).toEqual([
-      'Claude Opus 5.5',
-      'Claude Fable 5.2',
-      'Muse Wonder',
-      'Grok 4.7',
-      'Qwen3.8-27B',
+      'Claude Opus 5.6',
+      'GPT-6.2 Sol',
+      'Gemini 4 Neon and Gemini Helium',
+      'Muse Ember 1.1',
+      'DeepSeek V4.1 Flash 1214',
     ]);
-    for (const title of ['GPT-6 Astra', 'Claude Fable 5.1', 'GPT-6.1 Sol', 'GPT-6.1 Terra']) {
+    for (const title of [
+      'Claude Opus 5.5',
+      'GPT-6 Astra',
+      'Claude Fable 5.1',
+      'GPT-6.1 Sol',
+      'GPT-6.1 Terra',
+    ]) {
       expect(models.map((item) => item.title)).not.toContain(title);
     }
   });
@@ -46,33 +51,34 @@ describe('current notes stack', () => {
     }
   });
 
-  it('keeps Grok Bot daily and Claude Duet an experiment', () => {
+  it('keeps Grok Bot daily and Claude Duet and Projects occasional', () => {
     const interfaces = section('interfaces').items;
     expect(interfaces.find((item) => item.title === 'Grok Bot')?.badge).toBe('daily');
-    expect(interfaces.find((item) => item.title === 'Claude Duet')?.badge).toBe('experimenting');
+    expect(interfaces.find((item) => item.title === 'Claude Duet and Projects')?.badge).toBe(
+      'occasional'
+    );
     expect(section('interfaces').blurb).toContain('I use Grok Bot daily');
-    expect(section('interfaces').blurb).toContain('experimenting with Claude Duet');
+    expect(section('interfaces').blurb).toContain(
+      'started using Claude Duet and Claude Projects more'
+    );
   });
 
   it('groups assistants with interfaces rather than a separate evaluating section', () => {
     expect(section('coding-agents').items.map((item) => item.title)).toEqual([
       'Claude Code',
-      'OpenCode',
       'Codex',
+      'OpenCode',
     ]);
     expect(section('coding-agents').items.find((item) => item.title === 'Codex')?.badge).toBe(
-      'occasional'
+      'daily'
     );
     expect(section('interfaces').items.map((item) => item.title)).toEqual([
       'T3 Code',
       'Grok Bot',
-      'Claude Duet',
-      'Muse',
+      'Claude Duet and Projects',
+      'Hermes Agent',
     ]);
     expect(fieldNotesSections.map((entry) => entry.id)).not.toContain('evaluating');
-    expect(
-      fieldNotesSections.flatMap((entry) => entry.items).map((item) => item.title)
-    ).not.toContain('Hermes Agent');
   });
 
   it('lists the X subscription on Super, not Premium', () => {
@@ -94,7 +100,7 @@ describe('current notes stack', () => {
     const chatgpt = section('subscriptions').items.find(
       (item) => item.title === 'ChatGPT Pro 100'
     )!;
-    expect(chatgpt.badge).toBe('occasional');
+    expect(chatgpt.badge).toBe('daily');
     expect(chatgpt.icon).toBe(`/icons/tools/${new URL(codex.homepage!).hostname}.png`);
   });
 
@@ -112,7 +118,7 @@ describe('current notes stack', () => {
     expect(cloudflare).toHaveLength(1);
     expect(cloudflare[0].tags).toEqual(expect.arrayContaining(['Workers', 'R2', 'Access', 'DNS']));
     const tools = section('tools').items;
-    expect(tools.some((item) => item.title === 'Superwhisper')).toBe(false);
+    expect(tools.find((item) => item.title === 'Superwhisper')?.tags).toContain('mobile');
     const hex = tools.find((item) => item.title === 'Hex');
     expect(hex?.badge).toBe('daily');
     expect(hex?.tags).toEqual(expect.arrayContaining(['macOS', 'Windows', 'Linux']));

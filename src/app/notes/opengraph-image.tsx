@@ -1,7 +1,7 @@
 import { ImageResponse } from 'next/og';
 
 export const alt =
-  'Notes diagram: devices connect through T3 Code to Claude Code, OpenCode, and Codex, then to remote machines and an RTX 3090';
+  'Notes diagram: devices connect through T3 Code to Claude Code, OpenCode, and Codex, then to remote machines and Forgejo';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
@@ -160,7 +160,7 @@ export default function OGImage() {
         <Arrow />
         <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
           <Node width={194}>Remote machines</Node>
-          <Node width={194}>RTX 3090</Node>
+          <Node width={194}>Forgejo</Node>
         </div>
       </div>
 
