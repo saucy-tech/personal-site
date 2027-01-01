@@ -105,10 +105,10 @@ export const fieldNotesSections: FieldNoteSection[] = [
       },
       {
         title: 'Muse Ember 1.1',
-        tags: ['meta', 'model', 'chat'],
+        tags: ['meta', 'model', 'chat', 'opencode'],
         badge: 'occasional',
         homepage: 'https://dev.meta.ai',
-        note: 'Meta’s small model. I use it just to chat with, because I like how it talks.',
+        note: 'Meta’s small model. I use it just to chat with, because I like how it talks. I run it through OpenCode with an API key.',
       },
       {
         title: 'DeepSeek V4.1 Flash 1214',
@@ -124,7 +124,7 @@ export const fieldNotesSections: FieldNoteSection[] = [
     id: 'coding-agents',
     title: 'Harnesses',
     blurb:
-      'The agent loop itself — the thing that takes a model, gives it tools, and lets it inspect a repo, edit, and run checks. Claude Code carries the daily work; Codex handles code review, and OpenCode covers other providers. I drive them from T3 Code.',
+      'The agent loop itself — the thing that takes a model, gives it tools, and lets it inspect a repo, edit, and run checks. Claude Code carries the daily work; Codex handles code review, and OpenCode cleans up my dictation and covers models I reach with an API key. I drive them from T3 Code.',
     items: [
       {
         title: 'Claude Code',
@@ -147,7 +147,7 @@ export const fieldNotesSections: FieldNoteSection[] = [
         tags: ['open source', 'cli', 'coding agent'],
         badge: 'occasional',
         homepage: 'https://opencode.ai',
-        note: 'The open-source harness, for models that Claude Code and Codex do not run. I drive it from T3 Code like the others.',
+        note: 'The open-source harness. I use it sometimes, to run AI processing on my Hex dictations. My API keys are set up here, so it is also where I use Muse.',
         pros: ['Vendor-neutral, so I can try models from other providers'],
         cons: ['One more harness to keep configured next to Claude Code'],
       },
@@ -259,7 +259,7 @@ export const fieldNotesSections: FieldNoteSection[] = [
     id: 'infrastructure',
     title: 'Infrastructure',
     blurb:
-      'Where the work and the sites actually live — the Mac, the always-on VPS, my Git server, hosting, and DNS.',
+      'Where the work and the sites actually live — the Mac, the always-on VPS, my in-house Git server, hosting, and DNS.',
     items: [
       {
         title: 'M1 MacBook Pro',
@@ -274,7 +274,7 @@ export const fieldNotesSections: FieldNoteSection[] = [
         tags: ['hostinger', 'KVM 4', 'Ubuntu 24.04'],
         badge: 'daily',
         homepage: 'https://www.hostinger.com',
-        note: 'My always-on Linux box — a Hostinger KVM 4 on Ubuntu 24.04. Workers handle all of my public web apps, so this server is for the work behind them: an always-on T3 Code host I can reach from anywhere through T3 Connect or Grok Bot, Forgejo and its runners, and a Tailscale exit node. No public web ports are open; SSH only listens on Tailscale.',
+        note: 'My always-on Linux box — a Hostinger KVM 4 on Ubuntu 24.04. Workers handle all of my public web apps, so this server is for the work behind them: an always-on T3 Code host I can reach from anywhere through T3 Connect or Grok Bot, the runners for my Forgejo repositories, and a Tailscale exit node. No public web ports are open; SSH only listens on Tailscale.',
         link: { href: 'https://www.hostinger.com?REFERRALCODE=62HBRANDOYK4', label: 'my referral' },
         pros: [
           'Always-on T3 Code host when my Mac is closed',
@@ -288,10 +288,10 @@ export const fieldNotesSections: FieldNoteSection[] = [
         tags: ['git', 'self-hosted', 'CI runners', 'open source'],
         badge: 'daily',
         homepage: 'https://forgejo.org',
-        note: 'Where my repositories live now. I host Forgejo myself, run my own runners on the VPS, and mirror to GitHub as needed.',
+        note: 'Where my repositories live now. Forgejo runs on my own server, in house. The runners are mine too, on the VPS, and I mirror to GitHub as needed.',
         link: { href: 'https://forgejo.org', label: 'Forgejo' },
         pros: [
-          'My repositories and CI on a server I control',
+          'My repositories and CI on servers I control',
           'GitHub becomes a mirror I can choose',
         ],
         cons: ['Backups, upgrades, and runner upkeep are mine too'],
@@ -323,12 +323,12 @@ export const fieldNotesSections: FieldNoteSection[] = [
         badge: 'daily',
         homepage: 'https://anoma.ly/hex/',
         icon: '/icons/tools/hex.svg',
-        note: 'Free, open-source local dictation from Anomaly, the team behind OpenCode. My dictation tool on the desktop: hold a shortcut, speak, and it transcribes on the device and pastes into the app I am using. I run the Cohere Transcribe 2 model locally. Post-processing is optional, and it can run through the Claude Code and OpenAI subscriptions I already pay for.',
+        note: 'Free, open-source local dictation from Anomaly, the team behind OpenCode. My dictation tool on the desktop: hold a shortcut, speak, and it transcribes on the device and pastes into the app I am using. I run the Cohere Transcribe 2 model locally. Post-processing is optional, and I run mine through OpenCode.',
         link: { href: 'https://anoma.ly/hex/', label: 'Hex' },
         pros: [
           'Runs on Mac, Windows and Linux at no cost',
           'On-device transcription with Cohere Transcribe 2',
-          'Post-processing through my existing Claude Code and OpenAI subscriptions when I want it',
+          'AI post-processing through OpenCode when I want it',
         ],
       },
       {
